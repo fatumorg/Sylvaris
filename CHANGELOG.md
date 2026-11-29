@@ -4,6 +4,8 @@ All notable changes to Sylvaris are listed here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-11-27
+
 ### Added
 
 - An About page in SylSettings with the statistics, version and config folder, and the constellation options while the constellation is the settings home
@@ -13,11 +15,11 @@ All notable changes to Sylvaris are listed here. The format follows [Keep a Chan
 
 - The resting island pill is blank: the grey bar inside it is gone
 - SylSettings opens pages in one wide window with every page listed in a sidebar, search on top; the tab strip and the Constellation and Statistics side panels are gone
-- Settings pages sit in eight groups: Look now holds wallpaper and widgets, new Clock & weather and Shortcuts groups replace Desktop, and Appearance and Sky are renamed Theme & colours and Clock & sky
+- Settings pages sit in nine groups: Look now holds wallpaper and widgets, new Clock & weather and Shortcuts groups replace Desktop, and Appearance and Sky are renamed Theme & colours and Clock & sky
 
 ### Fixed
 
-- The lock screen no longer goes dead when the GPU is out of memory, for example while a game runs: a window that cannot start drawing tries again with a fresh surface instead of hiding
+- The lock screen no longer goes dead when the GPU is out of memory, for example while a game runs: a window that cannot start drawing tries again with a fresh surface instead of hiding (SylStack 1.1.1)
 
 ## [1.8.0] - 2026-11-19
 
@@ -515,7 +517,8 @@ The first official release, out of beta.
 - Relock a lock screen that is still closing and report locks that fail
 - Never prompt or hang on plugin clones and unfreeze settings once the file is gone
 
-[Unreleased]: https://github.com/fatumorg/Sylvaris/compare/v1.8.0...HEAD
+[Unreleased]: https://github.com/fatumorg/Sylvaris/compare/v1.9.0...HEAD
+[1.9.0]: https://github.com/fatumorg/Sylvaris/compare/v1.8.0...v1.9.0
 [1.8.0]: https://github.com/fatumorg/Sylvaris/compare/v1.7.1...v1.8.0
 [1.7.1]: https://github.com/fatumorg/Sylvaris/compare/v1.7.0...v1.7.1
 [1.7.0]: https://github.com/fatumorg/Sylvaris/compare/v1.6.0...v1.7.0
