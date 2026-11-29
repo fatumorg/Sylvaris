@@ -21,13 +21,13 @@ check test -L "$HOME/.config/sylvaris/themes/birch.json"
 check sylvaris theme edit night-owl colors.accent '#3fa0ff'
 sleep 1.5
 shot theme-edit-live
-pointer move 1478 1023 pause 0.3 click 1
+pointer move 1754 669 pause 0.3 click 1
 sleep 1.5
 shot theme-edit-editor
-pointer move 1514 1041 pause 0.3 click 1
+pointer move 1784 709 pause 0.3 click 1
 sleep 1
 shot theme-edit-colours
-pointer move 1430 1103 pause 0.3 mousedown 1 pause 0.2 move 1440 1103 move 1448 1103 move 1456 1103 move 1464 1103 move 1472 1103 move 1480 1103 move 1488 1103 move 1496 1103 move 1504 1103 move 1512 1103 move 1520 1103 move 1528 1103 move 1536 1103 move 1544 1103 move 1552 1103 move 1560 1103 move 1568 1103 move 1576 1103 move 1584 1103 move 1592 1103 move 1600 1103 pause 0.2 mouseup 1
+pointer move 1681 771 pause 0.3 mousedown 1 pause 0.2 move 1691 771 move 1699 771 move 1707 771 move 1715 771 move 1723 771 move 1731 771 move 1739 771 move 1747 771 move 1755 771 move 1763 771 move 1771 771 move 1779 771 move 1787 771 move 1795 771 move 1803 771 move 1811 771 move 1819 771 move 1827 771 move 1835 771 move 1843 771 move 1851 771 pause 0.2 mouseup 1
 wait sh -c '! grep -q "\"accent\": \"#3fa0ff\"" "$HOME/.config/sylvaris/themes/night-owl.json"'
 check grep -q '"accent": "#' "$HOME/.config/sylvaris/themes/night-owl.json"
 syl theme remove coal-copy

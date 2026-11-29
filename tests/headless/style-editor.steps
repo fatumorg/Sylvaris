@@ -9,11 +9,11 @@ shot style-editor-paper-controls
 check sylvaris look styles | grep -q edited
 syl look reset lumen
 wait sylvaris look styles | grep -q '^lumen built-in Lumen$'
-pointer move 930 1138 pause 0.15 click 1
+pointer move 1574 589 pause 0.15 click 1
 wait sylvaris look state | grep -Eq '"preset": *"ink"'
 sleep 1.5
 shot editor-ink
-pointer move 1468 697 pause 0.15 click 1
+pointer move 1779 470 pause 0.15 click 1
 wait sylvaris look styles | grep -q '^ink edited Ink$'
 wait sylvaris look state | grep -Eq '"material": *"neon"'
 sleep 1
