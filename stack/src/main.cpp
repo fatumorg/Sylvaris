@@ -29,9 +29,15 @@
 namespace {
 
 int signalPipe[2] = {-1, -1};
+pid_t shellPid = 0;
 
 void onSignal(int sig)
 {
+    if (getpid() != shellPid) {
+        std::signal(sig, SIG_DFL);
+        raise(sig);
+        return;
+    }
     const char c = static_cast<char>(sig);
     [[maybe_unused]] auto n = write(signalPipe[1], &c, 1);
 }
@@ -228,6 +234,7 @@ int main(int argc, char **argv)
     QGuiApplication::setApplicationVersion(QStringLiteral(SYLSTACK_VERSION));
     QGuiApplication::setQuitOnLastWindowClosed(false);
 
+    shellPid = getpid();
     if (socketpair(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0, signalPipe) == 0) {
         auto *notifier = new QSocketNotifier(signalPipe[0], QSocketNotifier::Read, &app);
         QObject::connect(notifier, &QSocketNotifier::activated, &app, [] {

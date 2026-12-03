@@ -223,6 +223,7 @@
             pkgs.wireplumber
             pkgs.wf-recorder
             pkgs.wl-clipboard
+            pkgs.cava
             pkgs.foot
             (pkgs.python3.withPackages (ps: [
               ps.cryptography

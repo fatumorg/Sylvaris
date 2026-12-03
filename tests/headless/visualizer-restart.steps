@@ -1,0 +1,39 @@
+sleep 1.5
+write sylvaris/settings.json {"version":1,"widgets":{"items":[]}}
+sleep 2
+syl widgets add visualizer
+sleep 0.6
+check kill -0 $SHELL_PID
+syl widgets add visualizer
+sleep 0.6
+check kill -0 $SHELL_PID
+syl widgets add visualizer
+sleep 0.6
+check kill -0 $SHELL_PID
+syl widgets add visualizer
+sleep 0.6
+check kill -0 $SHELL_PID
+syl widgets add visualizer
+sleep 0.6
+check kill -0 $SHELL_PID
+syl widgets add visualizer
+sleep 0.6
+check kill -0 $SHELL_PID
+syl widgets add visualizer
+sleep 0.6
+check kill -0 $SHELL_PID
+syl widgets add visualizer
+sleep 0.6
+check kill -0 $SHELL_PID
+syl widgets add visualizer
+sleep 0.6
+check kill -0 $SHELL_PID
+syl widgets add visualizer
+sleep 0.6
+check kill -0 $SHELL_PID
+syl widgets add visualizer
+sleep 0.6
+check kill -0 $SHELL_PID
+syl widgets add visualizer
+sleep 0.6
+check kill -0 $SHELL_PID

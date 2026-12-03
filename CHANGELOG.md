@@ -4,6 +4,10 @@ All notable changes to Sylvaris are listed here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+### Fixed
+
+- Adding a visualizer widget could close the whole shell: a SIGTERM that reached a just-forked helper before it started made the shell quit as if it had been stopped itself
+
 ## [1.9.0] - 2026-11-27
 
 ### Added
