@@ -64,12 +64,21 @@ Rectangle {
         smooth: true
     }
 
+    Component {
+        id: coverTint
+
+        CoverTint {
+            mode: Settings.values.center.recolour
+        }
+    }
+
     Shape {
         anchors.fill: artBox
         visible: art.status === Image.Ready
         layer.enabled: true
         layer.samples: 8
         layer.smooth: true
+        layer.effect: Settings.values.center.recolour !== "off" && GraphicsInfo.api !== GraphicsInfo.Software ? coverTint : null
 
         ShapePath {
             strokeWidth: -1

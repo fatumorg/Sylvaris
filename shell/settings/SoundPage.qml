@@ -59,6 +59,32 @@ Column {
         }
 
         SettingRow {
+            title: "Cover colour"
+            key: "media.recolour"
+            subtitle: "Tint the cover in the media popup with the accent, or turn it grey"
+        
+            Segmented {
+                width: 220
+                options: [
+                    {
+                        key: "off",
+                        label: "Original"
+                    },
+                    {
+                        key: "tint",
+                        label: "Tinted"
+                    },
+                    {
+                        key: "mono",
+                        label: "Mono"
+                    }
+                ]
+                current: Settings.values.media.recolour
+                onPicked: key => Settings.put("media.recolour", key)
+            }
+        }
+        
+        SettingRow {
             title: "Spatial audio"
             key: "media.eq.spatial"
             subtitle: "Headphone crossfeed"

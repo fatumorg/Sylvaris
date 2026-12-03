@@ -154,11 +154,20 @@ Popup {
                         mipmap: true
                     }
 
+                    Component {
+                        id: coverTint
+
+                        CoverTint {
+                            mode: Settings.values.media.recolour
+                        }
+                    }
+
                     Shape {
                         anchors.fill: artBox
                         visible: art.status === Image.Ready
                         layer.enabled: true
                         layer.samples: 8
+                        layer.effect: Settings.values.media.recolour !== "off" && GraphicsInfo.api !== GraphicsInfo.Software ? coverTint : null
 
                         ShapePath {
                             strokeWidth: -1

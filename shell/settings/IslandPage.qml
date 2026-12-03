@@ -221,6 +221,32 @@ Column {
         }
 
         SettingRow {
+            title: "Cover colour"
+            key: "island.recolour"
+            subtitle: "Tint the cover the island shows with the accent, or turn it grey"
+        
+            Segmented {
+                width: 220
+                options: [
+                    {
+                        key: "off",
+                        label: "Original"
+                    },
+                    {
+                        key: "tint",
+                        label: "Tinted"
+                    },
+                    {
+                        key: "mono",
+                        label: "Mono"
+                    }
+                ]
+                current: root.cfg.recolour
+                onPicked: key => Settings.put("island.recolour", key)
+            }
+        }
+        
+        SettingRow {
             title: "Glow"
             key: "island.glow"
             subtitle: "An ink island glows in the colour of what it shows"

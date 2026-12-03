@@ -4,6 +4,10 @@ All notable changes to Sylvaris are listed here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+### Added
+
+- Cover colour for SylCenter's now playing card (`center.recolour`), the media popup (`media.recolour`) and the island (`island.recolour`): Original, Tinted with the accent, or Mono, like the desktop media widget
+
 ### Fixed
 
 - Adding a visualizer widget could close the whole shell: a SIGTERM that reached a just-forked helper before it started made the shell quit as if it had been stopped itself

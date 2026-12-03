@@ -428,3 +428,9 @@ test("haloOf rings media, volume, upcoming tasks and recordings and nothing else
     assert.equal(haloOf({ kind: "notification" }, 0.5), null)
     assert.equal(haloOf({ kind: "media" }, NaN).value, 0)
 })
+
+test("validateIsland keeps the cover colour", () => {
+    assert.equal(DEFAULT_ISLAND.recolour, "off")
+    assert.equal(validateIsland({ recolour: "tint" }).recolour, "tint")
+    assert.equal(validateIsland({ recolour: "sepia" }).recolour, "off")
+})

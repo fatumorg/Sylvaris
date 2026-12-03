@@ -3,7 +3,7 @@ import { DEFAULT_CLIP, validateClip } from "./clip.mjs"
 import { DEFAULT_ISLAND, validateIsland } from "./island.mjs"
 import { DEFAULT_VIEWER, validateViewer } from "./viewer.mjs"
 import { DEFAULT_FILES, validateFiles } from "./files.mjs"
-import { DEFAULT_WIDGETS, validateWidgets, servicesFor } from "./widgets.mjs"
+import { DEFAULT_WIDGETS, validateWidgets, servicesFor, RECOLOURS } from "./widgets.mjs"
 import { DEFAULT_CORNERS, validateCorners } from "./corners.mjs"
 import { DEFAULT_ARCHIVE, validateArchive } from "./archive.mjs"
 import { DEFAULT_NOTES, validateNotes } from "./notes.mjs"
@@ -109,7 +109,7 @@ export const DEFAULT_CONFIG = {
 
 export const DEFAULT_SETTINGS = {
     version: SETTINGS_VERSION,
-    center: { corner: "top-right", hidden: [], extra: [], volume: true, media: true, layout: "grid" },
+    center: { corner: "top-right", hidden: [], extra: [], volume: true, media: true, layout: "grid", recolour: "off" },
     clock: { corner: "top-center", format: "24h" },
     nightLight: { enabled: false, temperature: 4000 },
     displays: { layouts: {}, virtual: { enabled: false, width: 2388, height: 1668 } },
@@ -119,7 +119,7 @@ export const DEFAULT_SETTINGS = {
     pad: { columns: 7, rows: 5, mode: "launchpad" },
     bar: DEFAULT_BAR,
     deck: DEFAULT_DECK,
-    media: { eq: DEFAULT_EQ, airpods: "" },
+    media: { eq: DEFAULT_EQ, airpods: "", recolour: "off" },
     motion: { scale: 1, reduced: false, reveal: "edges", preset: "smooth", open: "grow", stagger: 0.35, springiness: -1 },
     power: DEFAULT_POWER,
     paper: DEFAULT_PAPER,
@@ -303,7 +303,8 @@ export function validateSettings(raw, userLooks) {
         extra: Array.isArray(center.extra) ? center.extra.filter((t, i) => EXTRAS.some(e => e.key === t) && center.extra.indexOf(t) === i) : [],
         volume: typeof center.volume === "boolean" ? center.volume : d.center.volume,
         media: typeof center.media === "boolean" ? center.media : d.center.media,
-        layout: LAYOUTS.includes(center.layout) ? center.layout : d.center.layout
+        layout: LAYOUTS.includes(center.layout) ? center.layout : d.center.layout,
+        recolour: RECOLOURS.includes(center.recolour) ? center.recolour : d.center.recolour
     })
 
     const clock = isObject(v.clock) ? v.clock : {}
@@ -438,7 +439,8 @@ export function validateSettings(raw, userLooks) {
     const media = isObject(v.media) ? v.media : {}
     v.media = Object.assign({}, media, {
         eq: validateEq(media.eq),
-        airpods: typeof media.airpods === "string" && /^([0-9A-F]{2}:){5}[0-9A-F]{2}$/i.test(media.airpods) ? media.airpods.toUpperCase() : ""
+        airpods: typeof media.airpods === "string" && /^([0-9A-F]{2}:){5}[0-9A-F]{2}$/i.test(media.airpods) ? media.airpods.toUpperCase() : "",
+        recolour: RECOLOURS.includes(media.recolour) ? media.recolour : d.media.recolour
     })
     v.look = validateLook(v.look, userLooks).values
     v.screens = validateScreens(v.screens, v)

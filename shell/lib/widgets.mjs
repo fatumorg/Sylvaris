@@ -5,6 +5,7 @@ export const ANCHORS = ["top-left", "top-center", "top-right", "center-left", "c
 export const LAYERS = ["desktop", "above", "overlay"]
 export const MATERIALS = ["inherit", "glass", "frosted", "solid", "clear"]
 export const LIMIT = 24
+export const RECOLOURS = ["off", "tint", "mono"]
 
 const PRESETS = { S: [2, 2], M: [4, 2], L: [4, 4] }
 
@@ -97,7 +98,7 @@ export const TYPES = {
             { key: "shuffle", label: "Shuffle", kind: "toggle" },
             { key: "transition", label: "Transition", kind: "choice", choices: ["fade", "slide", "kenburns"] },
             { key: "frame", label: "Frame", kind: "choice", choices: ["round", "circle", "polaroid"] },
-            { key: "recolour", label: "Recolour", kind: "choice", choices: ["off", "tint", "mono"] },
+            { key: "recolour", label: "Recolour", kind: "choice", choices: RECOLOURS },
             { key: "strength", label: "Strength", kind: "number", min: 0, max: 1 }
         ]
     },
@@ -131,7 +132,7 @@ export const TYPES = {
         defaults: { vinyl: false, recolour: "off", controls: true, artist: true },
         fields: [
             { key: "vinyl", label: "Spin the cover like a record", kind: "toggle" },
-            { key: "recolour", label: "Recolour the cover", kind: "choice", choices: ["off", "tint", "mono"] },
+            { key: "recolour", label: "Recolour the cover", kind: "choice", choices: RECOLOURS },
             { key: "controls", label: "Buttons", kind: "toggle" },
             { key: "artist", label: "Artist", kind: "toggle" }
         ]
@@ -199,7 +200,7 @@ export const TYPES = {
         defaults: { source: "", recolour: "off", strength: 0.6, fit: "fit" },
         fields: [
             { key: "source", label: "Picture or GIF", kind: "path" },
-            { key: "recolour", label: "Recolour", kind: "choice", choices: ["off", "tint", "mono"] },
+            { key: "recolour", label: "Recolour", kind: "choice", choices: RECOLOURS },
             { key: "strength", label: "Strength", kind: "number", min: 0, max: 1 },
             { key: "fit", label: "Fit", kind: "choice", choices: ["fit", "fill"] }
         ]

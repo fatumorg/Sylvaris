@@ -1,0 +1,11 @@
+sleep 1.5
+write sylvaris/settings.json {"version":1,"center":{"recolour":"tint"},"media":{"recolour":"mono"},"island":{"recolour":"tint"}}
+sleep 2
+syl center toggle
+sleep 1
+syl center toggle
+syl media open
+sleep 1
+syl media close
+check kill -0 $SHELL_PID
+check ! grep -E "TypeError|ReferenceError|CoverTint|is not a type" $OUT/shell.log

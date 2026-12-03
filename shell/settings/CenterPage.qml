@@ -273,6 +273,32 @@ Column {
         }
 
         SettingRow {
+            title: "Cover colour"
+            key: "center.recolour"
+            subtitle: "Tint the now playing cover with the accent, or turn it grey"
+        
+            Segmented {
+                width: 220
+                options: [
+                    {
+                        key: "off",
+                        label: "Original"
+                    },
+                    {
+                        key: "tint",
+                        label: "Tinted"
+                    },
+                    {
+                        key: "mono",
+                        label: "Mono"
+                    }
+                ]
+                current: page.cfg.recolour
+                onPicked: key => Settings.put("center.recolour", key)
+            }
+        }
+        
+        SettingRow {
             title: "Corner"
             key: "center.corner"
             subtitle: "Where SylCenter and SylMedia open"

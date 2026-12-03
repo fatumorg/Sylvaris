@@ -1,9 +1,10 @@
 import { elapsed } from "./capture.mjs"
+import { RECOLOURS } from "./widgets.mjs"
 
 export const DEFAULT_ISLAND = {
     media: true, recording: true, diver: true, volume: true, devices: true, notifications: false, messages: true, calls: true, pinCalls: true, privacy: true, status: true, keepPaused: true, hover: true, seconds: 5,
     position: "top-center", idle: "pill", reveal: "always", shortcuts: ["notify", "center", "media", "screenshot", "record", "dnd"],
-    screens: "focused", hideSites: ["youtube.com", "youtu.be"], look: "ink", shape: "pill", glow: true
+    screens: "focused", hideSites: ["youtube.com", "youtu.be"], look: "ink", shape: "pill", glow: true, recolour: "off"
 }
 
 export const LOOKS = ["ink", "material"]
@@ -92,6 +93,7 @@ export function validateIsland(raw) {
     out.screens = SCREENS.includes(v.screens) ? v.screens : DEFAULT_ISLAND.screens
     out.look = LOOKS.includes(v.look) ? v.look : DEFAULT_ISLAND.look
     out.shape = SHAPES.includes(v.shape) ? v.shape : DEFAULT_ISLAND.shape
+    out.recolour = RECOLOURS.includes(v.recolour) ? v.recolour : DEFAULT_ISLAND.recolour
     out.hideSites = Array.isArray(v.hideSites) ? [...new Set(v.hideSites.map(siteOf).filter(s => s !== ""))].slice(0, 20) : DEFAULT_ISLAND.hideSites.slice()
     out.shortcuts = Array.isArray(v.shortcuts) ? [...new Set(v.shortcuts.filter(id => Object.prototype.hasOwnProperty.call(SHORTCUTS, id)))].slice(0, MAX_SHORTCUTS) : DEFAULT_ISLAND.shortcuts.slice()
     return out

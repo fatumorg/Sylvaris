@@ -23,7 +23,8 @@
     "extra": [],
     "volume": true,
     "media": true,
-    "layout": "grid"
+    "layout": "grid",
+    "recolour": "off"
   },
   "clock": {
     "corner": "top-center",
@@ -110,7 +111,8 @@
       "spatial": false,
       "spatialLevel": 0.45
     },
-    "airpods": ""
+    "airpods": "",
+    "recolour": "off"
   },
   "motion": {
     "scale": 1,
@@ -221,7 +223,8 @@
     ],
     "look": "ink",
     "shape": "pill",
-    "glow": true
+    "glow": true,
+    "recolour": "off"
   },
   "viewer": {
     "autoplay": true,

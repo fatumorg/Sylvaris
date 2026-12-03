@@ -86,7 +86,7 @@ test("validateSettings fixes invalid values field by field", () => {
         hotspot: { ssid: "x".repeat(33), band: "z" },
         unknown: 7
     })
-    assert.deepEqual(v.center, { corner: "top-right", other: 1, hidden: [], extra: [], volume: true, media: true, layout: "grid" })
+    assert.deepEqual(v.center, { corner: "top-right", other: 1, hidden: [], extra: [], volume: true, media: true, layout: "grid", recolour: "off" })
     assert.deepEqual(v.nightLight, { enabled: false, temperature: 4000 })
     assert.deepEqual(v.displays, { layouts: {}, virtual: { enabled: false, width: 2388, height: 1668 } })
     assert.deepEqual(v.toggleState, { a: true })
@@ -463,4 +463,16 @@ test("clock format is 24h or 12h", () => {
     assert.equal(DEFAULT_SETTINGS.clock.format, "24h")
     assert.equal(validateSettings({ clock: { format: "12h" } }).clock.format, "12h")
     assert.equal(validateSettings({ clock: { format: "13h" } }).clock.format, "24h")
+})
+
+test("cover colour keys keep off, tint and mono", () => {
+    const d = validateSettings({})
+    assert.equal(d.center.recolour, "off")
+    assert.equal(d.media.recolour, "off")
+    const v = validateSettings({ center: { recolour: "tint" }, media: { recolour: "mono" } })
+    assert.equal(v.center.recolour, "tint")
+    assert.equal(v.media.recolour, "mono")
+    const bad = validateSettings({ center: { recolour: "sepia" }, media: { recolour: 1 } })
+    assert.equal(bad.center.recolour, "off")
+    assert.equal(bad.media.recolour, "off")
 })

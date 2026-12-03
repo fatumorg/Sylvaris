@@ -3,6 +3,7 @@ AuthCard 1.0 AuthCard.qml
 Backdrop 1.0 Backdrop.qml
 Caption 1.0 Caption.qml
 ClockFace 1.0 ClockFace.qml
+CoverTint 1.0 CoverTint.qml
 DayAgenda 1.0 DayAgenda.qml
 Digits 1.0 Digits.qml
 Divider 1.0 Divider.qml

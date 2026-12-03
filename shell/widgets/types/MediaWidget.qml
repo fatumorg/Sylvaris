@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Effects
 import qs
 import qs.services
 import qs.components
@@ -91,10 +90,9 @@ Item {
             radius: root.vinyl ? width / 2 : Tokens.radiusRow
             source: Media.art
             layer.enabled: (root.o.recolour === "tint" || root.o.recolour === "mono") && art.gpu
-            layer.effect: MultiEffect {
-                saturation: root.o.recolour === "mono" ? -1 : -0.3
-                colorization: root.o.recolour === "tint" ? 0.6 : 0
-                colorizationColor: root.accent
+            layer.effect: CoverTint {
+                mode: root.o.recolour
+                tone: root.accent
             }
         }
 

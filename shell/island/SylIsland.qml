@@ -787,6 +787,7 @@ Scope {
                 look: win.wcfg.look
                 shape: win.wcfg.shape
                 glow: win.wcfg.glow
+                recolour: win.wcfg.recolour
                 time: root.time
                 replying: root.pinned === win.name ? root.replyTo : -1
                 progress: Media.length > 0 ? Media.position / Media.length : 0

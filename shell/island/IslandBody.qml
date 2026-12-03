@@ -25,6 +25,7 @@ Item {
     property string look: "ink"
     property string shape: "pill"
     property bool glow: true
+    property string recolour: "off"
     readonly property bool ink: root.look === "ink"
     readonly property bool notch: root.shape === "notch"
     readonly property real ear: root.notch ? 10 : 0
@@ -266,6 +267,10 @@ Item {
             source: visible ? lead.a.art : ""
             radius: lead.size >= 40 ? 14 : lead.size / 2
             fallbackColor: Theme.accentDeep
+            layer.enabled: root.recolour !== "off" && artImage.gpu
+            layer.effect: CoverTint {
+                mode: root.recolour
+            }
         }
 
         Rectangle {

@@ -16,6 +16,7 @@ Explained in [center](../parts/center.md).
 | `center.volume` | `true` |  |
 | `center.media` | `true` |  |
 | `center.layout` | `"grid"` |  |
+| `center.recolour` | `"off"` |  |
 
 ## clock
 
@@ -131,6 +132,7 @@ Explained in [media](../parts/media.md).
 | `media.eq.spatial` | `false` |  |
 | `media.eq.spatialLevel` | `0.45` |  |
 | `media.airpods` | `""` |  |
+| `media.recolour` | `"off"` |  |
 
 ## motion
 
@@ -279,6 +281,7 @@ Explained in [island](../parts/island.md).
 | `island.look` | `"ink"` |  |
 | `island.shape` | `"pill"` |  |
 | `island.glow` | `true` |  |
+| `island.recolour` | `"off"` |  |
 
 ## viewer
 
