@@ -4,6 +4,8 @@ All notable changes to Sylvaris are listed here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+## [1.9.1] - 2026-12-04
+
 ### Added
 
 - Cover colour for SylCenter's now playing card (`center.recolour`), the media popup (`media.recolour`) and the island (`island.recolour`): Original, Tinted with the accent, or Mono, like the desktop media widget
@@ -525,7 +527,8 @@ The first official release, out of beta.
 - Relock a lock screen that is still closing and report locks that fail
 - Never prompt or hang on plugin clones and unfreeze settings once the file is gone
 
-[Unreleased]: https://github.com/fatumorg/Sylvaris/compare/v1.9.0...HEAD
+[Unreleased]: https://github.com/fatumorg/Sylvaris/compare/v1.9.1...HEAD
+[1.9.1]: https://github.com/fatumorg/Sylvaris/compare/v1.9.0...v1.9.1
 [1.9.0]: https://github.com/fatumorg/Sylvaris/compare/v1.8.0...v1.9.0
 [1.8.0]: https://github.com/fatumorg/Sylvaris/compare/v1.7.1...v1.8.0
 [1.7.1]: https://github.com/fatumorg/Sylvaris/compare/v1.7.0...v1.7.1
