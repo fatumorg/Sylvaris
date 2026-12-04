@@ -4,6 +4,10 @@ All notable changes to Sylvaris are listed here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+### Changed
+
+- The FaTest desktop widget runs the test in place and shows it live instead of opening the FaTest panel; `sylvaris fatest start` does the same from the terminal
+
 ### Fixed
 
 - Media players started after the shell, such as Cider opened after login, now show up: SylStack watched for new players with a pattern that never matched

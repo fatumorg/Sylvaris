@@ -107,7 +107,7 @@ Item {
         TapHandler {
             id: tap
             onTapped: {
-                Ipc.run(["fatest", root.running ? "stop" : "run"]);
+                Ipc.run(["fatest", root.running ? "stop" : "start"]);
                 root.poll();
             }
         }

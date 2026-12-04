@@ -10,6 +10,12 @@ shot fatest-done
 check sylvaris fatest state | grep -q '"phase":"done"'
 check sylvaris fatest history | grep -q 'RETN'
 syl fatest close
+sleep 0.8
+syl fatest start
+sleep 1.5
+check sylvaris fatest state | grep -q '"open":false'
+check sylvaris fatest state | grep -q '"running":true'
+sleep 4
 syl settings open fatest
 sleep 1.5
 shot fatest-settings

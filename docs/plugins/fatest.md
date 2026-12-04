@@ -7,6 +7,7 @@ Turn it on in SylSettings › Plugins or with `sylvaris plugins enable fatest`, 
 ```sh
 sylvaris fatest          # open the panel
 sylvaris fatest run      # start a test
+sylvaris fatest start    # start one without opening the panel, as the desktop widget does
 sylvaris fatest stop     # cancel one
 sylvaris fatest history  # past results as JSON (also: state)
 ```

@@ -1054,6 +1054,7 @@ ShellRoot {
                     p.run();
                     p.open();
                 },
+                start: () => root.need("fatest").run(),
                 stop: () => root.need("fatest").stop(),
                 history: () => root.need("fatest").history,
                 state: () => root.need("fatest").state()
