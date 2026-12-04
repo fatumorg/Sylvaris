@@ -269,7 +269,7 @@ Mpris::Mpris()
         return;
     m_watcher.setConnection(bus);
     m_watcher.setWatchMode(QDBusServiceWatcher::WatchForRegistration | QDBusServiceWatcher::WatchForUnregistration);
-    m_watcher.addWatchedService(QStringLiteral("org.mpris.MediaPlayer2.*"));
+    m_watcher.addWatchedService(QStringLiteral("org.mpris.MediaPlayer2*"));
     connect(&m_watcher, &QDBusServiceWatcher::serviceRegistered, this, &Mpris::add);
     connect(&m_watcher, &QDBusServiceWatcher::serviceUnregistered, this, &Mpris::remove);
     const QStringList names = bus.interface()->registeredServiceNames().value();

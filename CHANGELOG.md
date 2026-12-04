@@ -4,6 +4,10 @@ All notable changes to Sylvaris are listed here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+### Fixed
+
+- Media players started after the shell, such as Cider opened after login, now show up: SylStack watched for new players with a pattern that never matched
+
 ## [1.9.1] - 2026-12-04
 
 ### Added
