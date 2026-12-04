@@ -7,6 +7,7 @@ All notable changes to Sylvaris are listed here. The format follows [Keep a Chan
 ### Fixed
 
 - Media players started after the shell, such as Cider opened after login, now show up: SylStack watched for new players with a pattern that never matched
+- A centred island sits in the middle of the screen even when the bar is on the left or right, like SylDeck, and still clears a bar on its own edge
 
 ## [1.9.1] - 2026-12-04
 

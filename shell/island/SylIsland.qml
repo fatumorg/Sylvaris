@@ -668,6 +668,9 @@ Scope {
             readonly property string name: win.modelData.name
             readonly property var wcfg: Settings.at(win.name).island
             readonly property var place: I.placeOf(win.wcfg.position)
+            readonly property bool centred: win.place.side === "center"
+            readonly property var barCfg: Settings.at(win.name).bar
+            readonly property int barClear: win.centred && win.barCfg.enabled && win.barCfg.position === (win.place.top ? "top" : "bottom") ? Tokens.barHeight + (win.barCfg.floating || win.barCfg.style === "float" ? Tokens.barMargin : 0) : 0
             readonly property bool covered: root.avoid !== null && !root.avoid.docked && root.avoid.corner === win.wcfg.position && root.avoid.screen === win.name
             readonly property bool docked: root.avoid !== null && root.avoid.docked === true && root.avoid.corner === win.wcfg.position && root.avoid.screen === win.name
             readonly property bool calling: I.inCall(win.wcfg, {
@@ -701,14 +704,14 @@ Scope {
             anchors.bottom: !win.place.top
             anchors.left: win.place.side === "left"
             anchors.right: win.place.side === "right"
-            margins.top: win.edge || win.notch ? 0 : Tokens.edgeMargin
-            margins.bottom: win.edge || win.notch ? 0 : Tokens.edgeMargin
+            margins.top: win.barClear + (win.edge || win.notch ? 0 : Tokens.edgeMargin)
+            margins.bottom: win.barClear + (win.edge || win.notch ? 0 : Tokens.edgeMargin)
             margins.left: Tokens.edgeMargin
             margins.right: Tokens.edgeMargin
             implicitWidth: body.cardWidth + body.pillHeight + 16
             implicitHeight: 540
             color: "transparent"
-            exclusionMode: ExclusionMode.Normal
+            exclusionMode: win.centred ? ExclusionMode.Ignore : ExclusionMode.Normal
             exclusiveZone: 0
             WlrLayershell.layer: win.docked || win.calling ? WlrLayer.Overlay : WlrLayer.Top
             WlrLayershell.namespace: "sylisland"
