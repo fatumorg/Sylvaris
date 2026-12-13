@@ -15,6 +15,7 @@ test("validateKeybinds keeps known actions with valid keys", () => {
     assert.deepEqual(validateKeybinds({ "clip toggle": "super+v", "rm -rf": "SUPER+X", "lock now": "bad key!" }), { "clip toggle": "SUPER+V" })
     assert.deepEqual(validateKeybinds(null), {})
     assert.ok(ACTIONS.every(a => a.id && a.label))
+    assert.deepEqual(validateKeybinds({ "emoji toggle": "super+period" }), { "emoji toggle": "SUPER+period" })
 })
 
 test("bindArgs and unbindArgs speak Hyprland Lua, classic Hyprland and sway", () => {

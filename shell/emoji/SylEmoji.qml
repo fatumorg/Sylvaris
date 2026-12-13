@@ -41,8 +41,8 @@ Popup {
     focusTarget: search
 
     function pick(c: string): void {
-        if (c === "" || c.length > 64)
-            throw new Error("usage: emoji type <emoji>");
+        if (!E.isEmoji(D.EMOJI, c))
+            throw new Error("usage: emoji type <emoji>, one emoji from the picker's list");
         root.recent = E.pushRecent(root.recent, c, root.cfg.recent);
         if (!Demo.enabled)
             store.setText(JSON.stringify(root.recent));
@@ -109,7 +109,7 @@ Popup {
             try {
                 const saved = JSON.parse(text());
                 if (root.recent.length === 0 && Array.isArray(saved))
-                    root.recent = saved.filter(c => typeof c === "string" && c !== "" && c.length <= 64).slice(0, root.cfg.recent);
+                    root.recent = saved.filter(c => E.isEmoji(D.EMOJI, c)).slice(0, root.cfg.recent);
             } catch (e) {}
         }
     }

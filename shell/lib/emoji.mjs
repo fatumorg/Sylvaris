@@ -25,3 +25,7 @@ export function pushRecent(recent, pick, max) {
     const old = Array.isArray(recent) ? recent.filter(c => typeof c === "string" && c !== "" && c !== pick) : []
     return [pick].concat(old).slice(0, Math.max(0, max))
 }
+
+export function isEmoji(list, c) {
+    return typeof c === "string" && c !== "" && list.some(e => e[0] === c)
+}

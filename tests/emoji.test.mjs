@@ -1,7 +1,7 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
 import { EMOJI, GROUPS } from "../shell/lib/emojiData.mjs"
-import { DEFAULT_EMOJI, validateEmoji, search, pushRecent, inGroup } from "../shell/lib/emoji.mjs"
+import { DEFAULT_EMOJI, validateEmoji, search, pushRecent, inGroup, isEmoji } from "../shell/lib/emoji.mjs"
 
 test("the list holds whole sequences and no skin-tone or component entries", () => {
     const chars = EMOJI.map(e => e[0])
@@ -44,4 +44,14 @@ test("validateEmoji keeps a recent count from 0 to 64", () => {
     assert.equal(validateEmoji({ recent: 65 }).recent, DEFAULT_EMOJI.recent)
     assert.equal(validateEmoji({ recent: 2.5 }).recent, DEFAULT_EMOJI.recent)
     assert.equal(validateEmoji([]).recent, DEFAULT_EMOJI.recent)
+})
+
+test("isEmoji accepts only whole entries from the list", () => {
+    assert.equal(isEmoji(EMOJI, "❤️"), true)
+    assert.equal(isEmoji(EMOJI, "🧑‍💻"), true)
+    assert.equal(isEmoji(EMOJI, "\n"), false)
+    assert.equal(isEmoji(EMOJI, "hello"), false)
+    assert.equal(isEmoji(EMOJI, "❤️\n"), false)
+    assert.equal(isEmoji(EMOJI, ""), false)
+    assert.equal(isEmoji(EMOJI, 5), false)
 })

@@ -6,6 +6,7 @@ export const ACTIONS = [
     { id: "clock toggle", label: "Calendar and weather" },
     { id: "notify toggle", label: "Notifications" },
     { id: "clip toggle", label: "Clipboard history" },
+    { id: "emoji toggle", label: "Emoji picker" },
     { id: "files open", label: "Files" },
     { id: "files window", label: "New Files window" },
     { id: "capture toggle", label: "Capture panel" },

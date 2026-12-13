@@ -21,3 +21,4 @@ bg wtype -k Shift_L -k Escape
 wait sylvaris emoji state | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["open"] is False and d["typed"] == "❤️", d'
 syl emoji type 🎉
 wait sylvaris emoji state | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["typed"] == "\U0001f389" and d["recent"][:2] == ["\U0001f389", "❤️"], d'
+check sh -c '! sylvaris emoji type hello'
