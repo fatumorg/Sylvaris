@@ -159,6 +159,38 @@ class ArchiveTest(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(read(self.p("out", "s.txt")), "classified")
 
+    @unittest.skipUnless(shutil.which("7zz"), "needs 7zz from 7-Zip")
+    def test_encrypted_7z_lists_and_extracts_through_7zip(self):
+        pw = "zażółć 1"
+        for hidden in ("off", "on"):
+            src = self.p("secret-" + hidden)
+            write(os.path.join(src, "top", "sub", "a.txt"), "alpha")
+            write(os.path.join(src, "top", "sub", "b.txt"), "beta")
+            write(os.path.join(src, "top", "other.txt"), "other")
+            enc = self.p("enc-" + hidden + ".7z")
+            subprocess.run(["7zz", "a", "-bso0", "-bsp0", "-mhe=" + hidden, "-p" + pw, enc, "top"], cwd=src, check=True)
+            out = self.p("out-" + hidden)
+            os.makedirs(out)
+            code, lines = run("list", enc)
+            self.assertEqual(lines[-1]["password"], "needed" if hidden == "on" else "")
+            code, lines = run("list", enc, secret=pw)
+            self.assertEqual(sorted(e["path"] for e in lines[-1]["entries"] if not e["dir"]), ["top/other.txt", "top/sub/a.txt", "top/sub/b.txt"])
+            code, lines = run("extract", enc, out, "smart", "0")
+            self.assertEqual((lines[-1]["password"], lines[-1]["failed"]), ("needed", []))
+            code, lines = run("extract", enc, out, "smart", "0", secret="wrong")
+            self.assertEqual((lines[-1]["password"], lines[-1]["failed"]), ("wrong", []))
+            self.assertEqual(os.listdir(out), [])
+            code, lines = run("extract", enc, out, "smart", "0", secret=pw)
+            self.assertEqual(code, 0)
+            self.assertEqual(read(os.path.join(out, "top", "sub", "a.txt")), "alpha")
+            self.assertEqual(self.leftovers(out), [])
+            chosen = self.p("chosen-" + hidden)
+            os.makedirs(chosen)
+            code, lines = run("extract", enc, chosen, "into", "2", "top/sub/b.txt", secret=pw)
+            self.assertEqual(code, 0)
+            self.assertEqual(os.listdir(chosen), ["b.txt"])
+            self.assertEqual(read(os.path.join(chosen, "b.txt")), "beta")
+
     def test_compresses_with_levels_free_names_and_progress(self):
         write(self.p("src", "folder", "a.txt"), "a" * 5000)
         write(self.p("src", "b.txt"), "b")

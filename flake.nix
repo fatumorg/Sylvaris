@@ -41,6 +41,7 @@
                 pkgs.qt6.qtdeclarative
                 pkgs.findutils
                 pkgs.libarchive
+                pkgs._7zz
                 pkgs.openssl
                 (pkgs.python3.withPackages (ps: [ ps.cryptography ]))
               ];
@@ -219,6 +220,7 @@
             pkgs.wlrctl
             pkgs.wayvnc
             pkgs.libarchive
+            pkgs._7zz
             pkgs.pipewire
             pkgs.wireplumber
             pkgs.wf-recorder

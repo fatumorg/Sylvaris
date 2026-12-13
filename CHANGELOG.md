@@ -4,6 +4,10 @@ All notable changes to Sylvaris are listed here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+### Fixed
+
+- 7z archives with a password open and extract in SylArchive and SylFiles: libarchive cannot decrypt them, so every password was reported as wrong; they now go through 7-Zip (`7zz`)
+
 ## [1.10.0] - 2026-12-13
 
 ### Added

@@ -72,4 +72,4 @@ sylvaris archive close
 sylvaris set parts.archive false
 ```
 
-Everything goes through libarchive's `bsdtar` and a small Python helper. RAR archives can be opened and extracted but not changed or made, since only the RAR program itself can write them.
+Everything goes through libarchive's `bsdtar` and a small Python helper. 7z archives with a password open through 7-Zip's `7zz`, since libarchive cannot decrypt them; encrypted RAR archives cannot be opened. RAR archives can be opened and extracted but not changed or made, since only the RAR program itself can write them.

@@ -215,9 +215,68 @@ def locked(lines):
 
 
 def password_state(job, lines):
-    if not locked(lines):
+    if not locked(lines) and not any("Wrong password" in line for line in lines):
         return ""
     return "wrong" if job.secret else "needed"
+
+
+def unsupported(lines):
+    return any("encrypted, but currently not supported" in line for line in lines)
+
+
+def seven_missing(archive):
+    if shutil.which("7zz"):
+        return None
+    return result(failed=[{"path": archive, "error": "This archive uses encryption that needs 7-Zip (7zz) to open"}])
+
+
+def seven_entries(job, archive):
+    entries = []
+    item = {}
+
+    def take(raw):
+        line = raw.decode("utf-8", "replace")
+        if line.strip() == "":
+            if "path" in item:
+                entries.append(dict(item))
+            item.clear()
+            return
+        key, sep, value = line.partition(" = ")
+        if not sep:
+            return
+        if key == "Path":
+            item.update(path=value, dir=False, size=0, mtime=0, link="")
+        elif key == "Size" and value.isdigit():
+            item["size"] = int(value)
+        elif key == "Folder":
+            item["dir"] = item.get("dir") or value == "+"
+        elif key == "Attributes":
+            item["dir"] = item.get("dir") or value.split(" ")[0].startswith("D")
+        elif key == "Modified" and len(value) >= 19:
+            try:
+                item["mtime"] = int(time.mktime(time.strptime(value[:19], "%Y-%m-%d %H:%M:%S")) * 1000)
+            except ValueError:
+                pass
+
+    code, lines = run(job, ["7zz", "l", "-slt", "-ba", "-sccUTF-8", archive], out=take)
+    if "path" in item:
+        entries.append(dict(item))
+    return code, lines, entries
+
+
+def strip_levels(job, tmp, strip):
+    if strip <= 0:
+        return
+    holder = tempfile.mkdtemp(prefix=".sylfiles-", dir=os.path.dirname(tmp))
+    job.temps.append(holder)
+    for name in os.listdir(tmp):
+        os.rename(os.path.join(tmp, name), os.path.join(holder, name))
+    level = [holder]
+    for _ in range(strip):
+        level = [os.path.join(d, n) for d in level for n in sorted(os.listdir(d)) if os.path.isdir(os.path.join(d, n)) and not os.path.islink(os.path.join(d, n))]
+    for d in level:
+        for name in os.listdir(d):
+            os.rename(os.path.join(d, name), free_path(os.path.join(tmp, name), os.path.isdir(os.path.join(d, name))))
 
 
 def result(**extra):
@@ -238,6 +297,13 @@ def listing(job, archive):
     if code != 0 and single(archive) and unrecognized(lines):
         name = stem_of(os.path.basename(archive))
         return result(entries=[{"path": name, "dir": False, "size": 0, "mtime": int(os.stat(archive).st_mtime * 1000), "link": ""}])
+    if code != 0 and unsupported(lines):
+        if job.secret is None:
+            return result(entries=[], password="needed")
+        missing = seven_missing(archive)
+        if missing is not None:
+            return missing
+        code, lines, entries = seven_entries(job, archive)
     pw = password_state(job, lines)
     if code != 0 and (pw or not entries):
         return result(entries=[], password=pw, failed=[] if pw else [{"path": archive, "error": problem(lines, "This archive cannot be read")}])
@@ -291,6 +357,17 @@ def extract(job, archive, dest, mode, strip, names, answers=None):
     if strip > 0:
         args += ["--strip-components", str(strip)]
     code, lines = run(job, args + ["--"] + [pattern(n) for n in names], watch=watch)
+    if code != 0 and unsupported(lines):
+        if job.secret is None:
+            return result(password="needed")
+        missing = seven_missing(archive)
+        if missing is not None:
+            return missing
+        shutil.rmtree(tmp, ignore_errors=True)
+        os.makedirs(tmp, mode=0o700)
+        code, lines = run(job, ["7zz", "x", "-y", "-bso0", "-bsp0", "-sccUTF-8", "-spd", "-o" + tmp, archive, "--"] + list(names), watch=watch)
+        if code == 0:
+            strip_levels(job, tmp, strip)
     if code != 0 and single(archive) and unrecognized(lines) and not os.listdir(tmp):
         with open(os.path.join(tmp, stem or "data"), "wb") as f:
             p = subprocess.Popen(["bsdcat", archive], stdin=subprocess.DEVNULL, stdout=f, stderr=subprocess.PIPE, env=ENV, start_new_session=True)

@@ -22,7 +22,7 @@ export const PART_PACKAGES = {
     island: ["wtype", "wl-clipboard", "libnotify"],
     viewer: ["wl-clipboard", "glib"],
     files: ["wl-clipboard", "glib", "python", "udisks"],
-    archive: ["libarchive", "python"],
+    archive: ["libarchive", "_7zz", "python"],
     notes: [],
     top: ["python", "util-linux"],
     widgets: ["cava"],
@@ -62,6 +62,7 @@ export const PACKAGE_BINS = {
     ffmpeg: ["ffmpeg"],
     udisks: ["udisksctl"],
     libarchive: ["bsdtar", "bsdcat"],
+    _7zz: ["7zz"],
     "util-linux": ["ionice"]
 }
 

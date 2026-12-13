@@ -16,6 +16,7 @@
   wl-clipboard,
   udisks,
   libarchive,
+  _7zz,
   coreutils,
   procps,
   util-linux,
@@ -106,6 +107,7 @@ let
     ];
     archive = [
       libarchive
+      _7zz
       python
     ];
     widgets = [ cava ];
