@@ -4,6 +4,8 @@ All notable changes to Sylvaris are listed here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+## [1.10.1] - 2026-12-13
+
 ### Fixed
 
 - 7z archives with a password open and extract in SylArchive and SylFiles: libarchive cannot decrypt them, so every password was reported as wrong; they now go through 7-Zip (`7zz`)
@@ -546,7 +548,8 @@ The first official release, out of beta.
 - Relock a lock screen that is still closing and report locks that fail
 - Never prompt or hang on plugin clones and unfreeze settings once the file is gone
 
-[Unreleased]: https://github.com/fatumorg/Sylvaris/compare/v1.10.0...HEAD
+[Unreleased]: https://github.com/fatumorg/Sylvaris/compare/v1.10.1...HEAD
+[1.10.1]: https://github.com/fatumorg/Sylvaris/compare/v1.10.0...v1.10.1
 [1.10.0]: https://github.com/fatumorg/Sylvaris/compare/v1.9.1...v1.10.0
 [1.9.1]: https://github.com/fatumorg/Sylvaris/compare/v1.9.0...v1.9.1
 [1.9.0]: https://github.com/fatumorg/Sylvaris/compare/v1.8.0...v1.9.0
