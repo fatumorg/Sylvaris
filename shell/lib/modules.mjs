@@ -18,6 +18,7 @@ export const MODULES = {
     lock: { label: "Lock screen", section: "lock", glyph: "lock" },
     polkit: { label: "Authentication", section: "polkit", glyph: "shield" },
     clip: { label: "Clipboard", section: "clip", glyph: "clipboard" },
+    emoji: { label: "Emoji", section: "emoji", glyph: "emoji" },
     island: { label: "Island", section: "island", glyph: "music" },
     capture: { label: "Screenshots", section: "capture", glyph: "camera" },
     viewer: { label: "Viewer", section: "viewer", glyph: "image" },
@@ -35,7 +36,7 @@ export const MODULES = {
 export const PRODUCT = {
     bar: "SylBar", deck: "SylDeck", center: "SylCenter", theme: "SylTheme", clock: "SylClock", notify: "SylNotify",
     pad: "SylPad", media: "SylMedia", settings: "SylSettings", power: "SylPower", paper: "SylPaper", diver: "SylDiver", fatest: "FaTest", rgb: "SylRGB", temp: "SylTemp",
-    switcher: "SylSwitch", lock: "SylLock", polkit: "SylPolkit", clip: "SylClip", island: "SylIsland", capture: "SylCapture", viewer: "SylViewer", files: "SylFiles", archive: "SylArchive", notes: "SylNotes", top: "SylTop", access: "SylAccessibility", keyboard: "SylKeyboard", plugins: "SylPlugins", sync: "SylSync", widgets: "SylWidget"
+    switcher: "SylSwitch", lock: "SylLock", polkit: "SylPolkit", clip: "SylClip", emoji: "SylEmoji", island: "SylIsland", capture: "SylCapture", viewer: "SylViewer", files: "SylFiles", archive: "SylArchive", notes: "SylNotes", top: "SylTop", access: "SylAccessibility", keyboard: "SylKeyboard", plugins: "SylPlugins", sync: "SylSync", widgets: "SylWidget"
 }
 
 export function tiles() {

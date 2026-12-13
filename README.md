@@ -71,6 +71,7 @@ nix run github:fatumorg/Sylvaris
       <h3>🛠️ Tools</h3>
       <b>SylSwitch</b> Alt+Tab with previews<br>
       <b>SylClip</b> clipboard history<br>
+      <b>SylEmoji</b> emoji picker<br>
       <b>SylCapture</b> screenshots and recording<br>
       <b>SylMedia</b> player, equalizer, AirPods<br>
       <b>SylDiver</b> <a href="https://diver.fatum.cc">Diver</a> planner and alarms<br>

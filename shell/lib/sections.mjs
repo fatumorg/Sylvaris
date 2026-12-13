@@ -28,6 +28,7 @@ export const SECTIONS = [
     { key: "viewer", label: "Viewer", glyph: GLYPHS.image },
     { key: "capture", label: "Capture", glyph: GLYPHS.camera },
     { key: "clip", label: "Clipboard", glyph: GLYPHS.clipboard },
+    { key: "emoji", label: "Emoji", glyph: GLYPHS.emoji },
     { key: "notes", label: "Notes", glyph: GLYPHS.pencil },
     { key: "top", label: "Task manager", glyph: GLYPHS.chart },
     { key: "diver", label: "Diver", glyph: GLYPHS.planner, plugin: "diver" },
@@ -44,7 +45,7 @@ export const SECTIONS = [
 export const HUBS = [
     { key: "look", label: "Look", icon: GLYPHS.palette, tabs: ["look", "appearance", "wallpaper", "widgets", "motion", "sync"] },
     { key: "panels", label: "Panels", icon: GLYPHS.grid, tabs: ["bar", "deck", "center", "island", "notifications", "launcher", "switcher"] },
-    { key: "apps", label: "Apps", icon: GLYPHS.apps, tabs: ["files", "archive", "viewer", "capture", "clip", "notes", "top"] },
+    { key: "apps", label: "Apps", icon: GLYPHS.apps, tabs: ["files", "archive", "viewer", "capture", "clip", "emoji", "notes", "top"] },
     { key: "time", label: "Clock & weather", icon: GLYPHS.clock, tabs: ["clock", "weather"] },
     { key: "system", label: "System", icon: GLYPHS.settings, tabs: ["general", "displays", "sound", "power", "access", "keyboard"] },
     { key: "shortcuts", label: "Shortcuts", icon: GLYPHS.keyboard, tabs: ["keybinds", "commands"] },

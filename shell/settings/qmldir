@@ -17,6 +17,7 @@ ConstellationControls 1.0 ConstellationControls.qml
 DeckPage 1.0 DeckPage.qml
 DeckPreview 1.0 DeckPreview.qml
 DisplaysPage 1.0 DisplaysPage.qml
+EmojiPage 1.0 EmojiPage.qml
 FilesKeysCard 1.0 FilesKeysCard.qml
 FilesPage 1.0 FilesPage.qml
 FilesPreview 1.0 FilesPreview.qml

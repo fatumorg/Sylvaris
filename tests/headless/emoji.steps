@@ -1,0 +1,23 @@
+sleep 1.5
+syl emoji open
+sleep 0.8
+check sylvaris emoji state | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["open"] is True and d["tab"] == "Smileys & Emotion" and d["shown"] > 50, d'
+shot emoji
+bg wtype -k Shift_L 'red heart'
+sleep 0.6
+check sylvaris emoji state | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["query"] == "red heart" and d["shown"] >= 1, d'
+shot emoji-search
+bg wtype -k Shift_L -k Return
+wait sylvaris emoji state | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["open"] is False and d["typed"] == "❤️" and d["recent"][0] == "❤️", d'
+syl emoji open
+sleep 0.8
+check sylvaris emoji state | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["tab"] == "Recent" and d["shown"] == 1, d'
+shot emoji-recent
+bg wtype -k Shift_L xyzq
+sleep 0.6
+check sylvaris emoji state | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["shown"] == 0, d'
+shot emoji-empty
+bg wtype -k Shift_L -k Escape
+wait sylvaris emoji state | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["open"] is False and d["typed"] == "❤️", d'
+syl emoji type 🎉
+wait sylvaris emoji state | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["typed"] == "\U0001f389" and d["recent"][:2] == ["\U0001f389", "❤️"], d'

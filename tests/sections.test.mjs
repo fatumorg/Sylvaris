@@ -20,7 +20,7 @@ test("hubs group pages by what people look for", () => {
     assert.deepEqual(HUBS.map(h => [h.key, h.tabs]), [
         ["look", ["look", "appearance", "wallpaper", "widgets", "motion", "sync"]],
         ["panels", ["bar", "deck", "center", "island", "notifications", "launcher", "switcher"]],
-        ["apps", ["files", "archive", "viewer", "capture", "clip", "notes", "top"]],
+        ["apps", ["files", "archive", "viewer", "capture", "clip", "emoji", "notes", "top"]],
         ["time", ["clock", "weather"]],
         ["system", ["general", "displays", "sound", "power", "access", "keyboard"]],
         ["shortcuts", ["keybinds", "commands"]],

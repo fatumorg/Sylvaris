@@ -233,7 +233,7 @@ The Wayland protocols it speaks ship inside `stack/protocols/`, so `wayland-prot
 | `grim`, `slurp`, `wf-recorder`, `ffmpeg` | capture |
 | `udisksctl` (udisks2) | files, to mount drives |
 | `bsdtar` (libarchive) | archive |
-| `wtype` | island, to send replies |
+| `wtype` | island, to send replies; emoji, when the compositor has no virtual keyboard |
 | `kitty`, `cava` | widgets, for the terminal and visualizer |
 | `pgrep` (procps) | sync |
 | `gdbus` (glib) | lock, only for "lock when the system asks" |

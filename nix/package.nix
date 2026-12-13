@@ -88,6 +88,7 @@ let
     lock = [ glib ];
     polkit = [ ];
     clip = [ wl-clipboard ];
+    emoji = [ wtype ];
     island = [
       wtype
       wl-clipboard

@@ -1030,6 +1030,7 @@ Scope {
                                     lock: lockPage,
                                     polkit: polkitPage,
                                     clip: clipPage,
+                                    emoji: emojiPage,
                                     viewer: viewerPage,
                                     files: filesPage,
                                     widgets: widgetsPage,
@@ -1135,6 +1136,12 @@ Scope {
         id: clipPage
 
         ClipPage {}
+    }
+
+    Component {
+        id: emojiPage
+
+        EmojiPage {}
     }
 
     Component {

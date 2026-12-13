@@ -252,6 +252,14 @@ Explained in [clip](../parts/clip.md).
 | `clip.persist` | `false` |  |
 | `clip.images` | `true` |  |
 
+## emoji
+
+Explained in [emoji](../parts/emoji.md).
+
+| Key | Default | Per screen |
+|---|---|:---:|
+| `emoji.recent` | `24` |  |
+
 ## island
 
 Explained in [island](../parts/island.md).
@@ -407,6 +415,7 @@ Explained in [configuration](../configuration.md#where-panels-open).
 |---|---|:---:|
 | `placement.media` | `"auto"` | yes |
 | `placement.clip` | `"top-center"` | yes |
+| `placement.emoji` | `"top-center"` | yes |
 | `placement.capture` | `"top-center"` | yes |
 | `placement.access` | `"top-center"` | yes |
 | `placement.diver` | `"center"` | yes |
@@ -573,6 +582,7 @@ Explained in [configuration](../configuration.md#turning-parts-off).
 | `parts.lock` | `true` |  |
 | `parts.polkit` | `true` |  |
 | `parts.clip` | `true` |  |
+| `parts.emoji` | `true` |  |
 | `parts.island` | `false` |  |
 | `parts.capture` | `true` |  |
 | `parts.viewer` | `true` |  |

@@ -190,6 +190,9 @@
     "persist": false,
     "images": true
   },
+  "emoji": {
+    "recent": 24
+  },
   "island": {
     "media": true,
     "recording": true,
@@ -327,6 +330,7 @@
   "placement": {
     "media": "auto",
     "clip": "top-center",
+    "emoji": "top-center",
     "capture": "top-center",
     "access": "top-center",
     "diver": "center",

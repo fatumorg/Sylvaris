@@ -4,6 +4,10 @@ All notable changes to Sylvaris are listed here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+### Added
+
+- SylEmoji, an emoji picker on a key (`sylvaris emoji toggle`): search or browse by category, and the emoji you pick is typed into the window you were writing in, with recent picks first
+
 ### Changed
 
 - The FaTest desktop widget runs the test in place and shows it live instead of opening the FaTest panel; `sylvaris fatest start` does the same from the terminal

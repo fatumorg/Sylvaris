@@ -46,6 +46,7 @@ export const GLYPHS = {
     apps: g(0xF003B),
     switcher: g(0xF04E1),
     clipboard: g(0xF0A38),
+    emoji: g(0xF01F2),
     camera: g(0xF0100),
     record: g(0xF044A),
     screenshot: g(0xF0E51),

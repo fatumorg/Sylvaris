@@ -16,6 +16,7 @@ Sylvaris is made of parts. Each one can be turned off, and a part that is off is
 
 - [SylSwitch](switcher.md), Alt+Tab
 - [SylClip](clip.md), clipboard history
+- [SylEmoji](emoji.md), emoji picker that types into the focused window
 - [SylCapture](capture.md), screenshots, recordings and an image editor
 - [SylViewer](viewer.md), images and videos
 - [SylFiles](files.md), a file manager with tabs, previews and undo

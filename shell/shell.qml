@@ -21,6 +21,7 @@ import qs.switcher
 import qs.lock
 import qs.polkit
 import qs.clip
+import qs.emoji
 import qs.viewer
 import qs.files
 import qs.archive
@@ -63,6 +64,7 @@ ShellRoot {
             lock: lockLoader,
             polkit: polkitLoader,
             clip: clipLoader,
+            emoji: emojiLoader,
             island: islandLoader,
             capture: captureLoader,
             viewer: viewerLoader,
@@ -113,7 +115,7 @@ ShellRoot {
     readonly property var boot: [Tokens, Ipc, Config, Settings, Look, Theme, Resin, Compositor, Keybinds].concat(root.live.filter(name => root.services[name] !== undefined).map(name => root.services[name]()))
 
     readonly property var openPanel: {
-        for (const name of ["center", "clock", "media", "notify", "paper", "clip", "capture", "access", "diver", "fatest", "rgb", "temp"]) {
+        for (const name of ["center", "clock", "media", "notify", "paper", "clip", "emoji", "capture", "access", "diver", "fatest", "rgb", "temp"]) {
             const p = root.part(name);
             if (p !== null && p.wanted && p.screenInfo && p.placed !== undefined)
                 return {
@@ -286,6 +288,7 @@ ShellRoot {
             lock: root.part("lock") !== null ? root.part("lock").state() : undefined,
             polkit: root.part("polkit") !== null ? root.part("polkit").state() : undefined,
             clip: root.part("clip") !== null ? root.part("clip").state() : undefined,
+            emoji: root.part("emoji") !== null ? root.part("emoji").state() : undefined,
             island: root.part("island") !== null ? root.part("island").state() : undefined,
             capture: root.part("capture") !== null ? root.part("capture").state() : undefined,
             viewer: root.part("viewer") !== null ? root.part("viewer").state() : undefined,
@@ -651,6 +654,16 @@ ShellRoot {
         SylClip {
             id: clipPart
             onOpened: root.solo(clipPart)
+        }
+    }
+
+    LazyLoader {
+        id: emojiLoader
+        active: root.on("emoji")
+
+        SylEmoji {
+            id: emojiPart
+            onOpened: root.solo(emojiPart)
         }
     }
 
@@ -1234,6 +1247,13 @@ ShellRoot {
                     c.copy(e);
                 },
                 state: () => root.need("clip").state()
+            },
+            emoji: {
+                toggle: () => root.need("emoji").toggle(),
+                open: () => root.need("emoji").open(),
+                close: () => root.need("emoji").close(),
+                type: text => root.need("emoji").pick(String(text || "")),
+                state: () => root.need("emoji").state()
             },
             polkit: {
                 default: "state",

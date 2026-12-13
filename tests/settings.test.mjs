@@ -325,7 +325,7 @@ test("center settings keep known tiles and section switches", () => {
 
 test("placement keeps each panel's spot and falls back per panel", () => {
     const d = validateSettings({}).placement
-    assert.deepEqual(d, { media: "auto", clip: "top-center", capture: "top-center", access: "top-center", diver: "center", fatest: "top-right", rgb: "top-right", temp: "top-right" })
+    assert.deepEqual(d, { media: "auto", clip: "top-center", emoji: "top-center", capture: "top-center", access: "top-center", diver: "center", fatest: "top-right", rgb: "top-right", temp: "top-right" })
     const v = validateSettings({ placement: { media: "top-left", clip: "center", capture: "nope", access: "auto", diver: "top-right", extra: 1 } }).placement
     assert.equal(v.media, "top-left")
     assert.equal(v.clip, "center")

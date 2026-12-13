@@ -15,7 +15,7 @@ export const NAV = [
     {
         title: "Parts",
         items: [["parts/README.md", "All parts"], ["parts/bar.md", "SylBar"], ["parts/center.md", "SylCenter"], ["parts/clock.md", "SylClock"], ["parts/notify.md", "SylNotify"],
-            ["parts/island.md", "SylIsland"], ["parts/deck.md", "SylDeck"], ["parts/pad.md", "SylPad"], ["parts/switcher.md", "SylSwitch"], ["parts/clip.md", "SylClip"], ["parts/viewer.md", "SylViewer"], ["parts/files.md", "SylFiles"], ["parts/archive.md", "SylArchive"], ["parts/notes.md", "SylNotes"], ["parts/top.md", "SylTop"],
+            ["parts/island.md", "SylIsland"], ["parts/deck.md", "SylDeck"], ["parts/pad.md", "SylPad"], ["parts/switcher.md", "SylSwitch"], ["parts/clip.md", "SylClip"], ["parts/emoji.md", "SylEmoji"], ["parts/viewer.md", "SylViewer"], ["parts/files.md", "SylFiles"], ["parts/archive.md", "SylArchive"], ["parts/notes.md", "SylNotes"], ["parts/top.md", "SylTop"],
             ["parts/capture.md", "SylCapture"], ["parts/media.md", "SylMedia"], ["parts/power.md", "SylPower"], ["parts/paper.md", "SylPaper"], ["parts/widgets.md", "SylWidget"], ["parts/settings.md", "SylSettings"],
             ["parts/theme.md", "SylTheme"], ["parts/sync.md", "SylSync"], ["parts/access.md", "SylAccessibility"], ["parts/keyboard.md", "SylKeyboard"], ["parts/lock.md", "SylLock"], ["parts/greet.md", "SylGreet"],
             ["parts/polkit.md", "SylPolkit"]]
@@ -44,6 +44,7 @@ export const PARTS = [
     { id: "archive", name: "SylArchive", group: "tools", page: "parts/archive.md", text: "Zip, rar, 7z, tar and the rest, browsed like folders: open, drag out, extract, add and remove, passwords included." },
     { id: "notes", name: "SylNotes", group: "tools", page: "parts/notes.md", text: "A small editor with tabs for notes, configs and code: find and replace, colours for more than 300 languages, line endings kept as they were, and what you had not saved brought back after a crash." },
     { id: "clip", name: "SylClip", group: "tools", page: "parts/clip.md", text: "Clipboard history with search and pins. Anything a password manager marks as secret is never kept." },
+    { id: "emoji", name: "SylEmoji", group: "tools", page: "parts/emoji.md", text: "An emoji picker on a key. Search, pick, and the emoji is typed straight into what you were writing." },
     { id: "capture", name: "SylCapture", group: "tools", page: "parts/capture.md", text: "Screenshots, screen recordings that upload anywhere, and an editor with arrows, text, pixelate and crop." },
     { id: "media", name: "SylMedia", group: "tools", page: "parts/media.md", text: "The player for any MPRIS app, a 10-band equalizer for everything you hear, and the battery of every device." },
     { id: "power", name: "SylPower", group: "tools", page: "parts/power.md", text: "Lock, suspend, restart or shut down from a small constellation, with a countdown before anything ends your session." },

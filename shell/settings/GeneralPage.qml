@@ -85,6 +85,11 @@ Column {
                     subtitle: "Where SylClip opens"
                 },
                 {
+                    key: "emoji",
+                    title: "Emoji",
+                    subtitle: "Where SylEmoji opens"
+                },
+                {
                     key: "capture",
                     title: "Capture",
                     subtitle: "Where the screenshot and recording panel opens"

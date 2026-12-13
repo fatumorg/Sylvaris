@@ -1,5 +1,6 @@
 import { DEFAULT_LOCK, validateLock } from "./lock.mjs"
 import { DEFAULT_CLIP, validateClip } from "./clip.mjs"
+import { DEFAULT_EMOJI, validateEmoji } from "./emoji.mjs"
 import { DEFAULT_ISLAND, validateIsland } from "./island.mjs"
 import { DEFAULT_VIEWER, validateViewer } from "./viewer.mjs"
 import { DEFAULT_FILES, validateFiles } from "./files.mjs"
@@ -30,7 +31,7 @@ export const CORNERS = ["top-left", "top-center", "top-right"]
 export { REVEALS }
 export const PERFORMANCE = ["off", "auto", "on"]
 export const PLACES = CORNERS.concat("center")
-export const DEFAULT_PLACEMENT = { media: "auto", clip: "top-center", capture: "top-center", access: "top-center", diver: "center", fatest: "top-right", rgb: "top-right", temp: "top-right" }
+export const DEFAULT_PLACEMENT = { media: "auto", clip: "top-center", emoji: "top-center", capture: "top-center", access: "top-center", diver: "center", fatest: "top-right", rgb: "top-right", temp: "top-right" }
 export const CENTER_TILES = ["wifi", "bluetooth", "night", "dnd", "hotspot"]
 
 export const PARTS = {
@@ -50,6 +51,7 @@ export const PARTS = {
     lock: [],
     polkit: [],
     clip: [],
+    emoji: [],
     island: ["Media", "Audio", "Notifications", "BluetoothService", "Diver", "NetworkService", "NightLight", "Dnd", "Apps"],
     capture: [],
     viewer: [],
@@ -130,6 +132,7 @@ export const DEFAULT_SETTINGS = {
     switcher: { previews: true, titles: true },
     lock: DEFAULT_LOCK,
     clip: DEFAULT_CLIP,
+    emoji: DEFAULT_EMOJI,
     island: DEFAULT_ISLAND,
     viewer: DEFAULT_VIEWER,
     files: DEFAULT_FILES,
@@ -400,6 +403,7 @@ export function validateSettings(raw, userLooks) {
 
     v.lock = validateLock(v.lock)
     v.clip = validateClip(v.clip)
+    v.emoji = validateEmoji(v.emoji)
     v.island = validateIsland(v.island)
     v.viewer = validateViewer(v.viewer)
     v.files = validateFiles(v.files)
