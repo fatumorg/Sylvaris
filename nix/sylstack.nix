@@ -15,7 +15,7 @@
 
 stdenv.mkDerivation {
   pname = "sylstack";
-  version = "1.1.2";
+  version = "1.1.3";
 
   src = lib.fileset.toSource {
     root = ../stack;

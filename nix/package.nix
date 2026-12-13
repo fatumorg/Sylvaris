@@ -154,7 +154,7 @@ let
 in
 stdenvNoCC.mkDerivation {
   pname = "sylvaris";
-  version = "1.9.1";
+  version = "1.10.0";
 
   src = lib.fileset.toSource {
     root = ../.;

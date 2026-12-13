@@ -4,6 +4,8 @@ All notable changes to Sylvaris are listed here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-12-13
+
 ### Added
 
 - SylEmoji, an emoji picker on a key (`sylvaris emoji toggle`): search or browse by category, and the emoji you pick is typed into the window you were writing in, with recent picks first
@@ -540,7 +542,8 @@ The first official release, out of beta.
 - Relock a lock screen that is still closing and report locks that fail
 - Never prompt or hang on plugin clones and unfreeze settings once the file is gone
 
-[Unreleased]: https://github.com/fatumorg/Sylvaris/compare/v1.9.1...HEAD
+[Unreleased]: https://github.com/fatumorg/Sylvaris/compare/v1.10.0...HEAD
+[1.10.0]: https://github.com/fatumorg/Sylvaris/compare/v1.9.1...v1.10.0
 [1.9.1]: https://github.com/fatumorg/Sylvaris/compare/v1.9.0...v1.9.1
 [1.9.0]: https://github.com/fatumorg/Sylvaris/compare/v1.8.0...v1.9.0
 [1.8.0]: https://github.com/fatumorg/Sylvaris/compare/v1.7.1...v1.8.0
