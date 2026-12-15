@@ -4,6 +4,8 @@ All notable changes to Sylvaris are listed here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-12-15
+
 ### Added
 
 - SylEmoji opens right under the focused text field and types through the Wayland input method; it stays open after a pick and closes on Escape, a left or right click outside it, or when the field loses focus
@@ -560,7 +562,8 @@ The first official release, out of beta.
 - Relock a lock screen that is still closing and report locks that fail
 - Never prompt or hang on plugin clones and unfreeze settings once the file is gone
 
-[Unreleased]: https://github.com/fatumorg/Sylvaris/compare/v1.10.1...HEAD
+[Unreleased]: https://github.com/fatumorg/Sylvaris/compare/v1.11.0...HEAD
+[1.11.0]: https://github.com/fatumorg/Sylvaris/compare/v1.10.1...v1.11.0
 [1.10.1]: https://github.com/fatumorg/Sylvaris/compare/v1.10.0...v1.10.1
 [1.10.0]: https://github.com/fatumorg/Sylvaris/compare/v1.9.1...v1.10.0
 [1.9.1]: https://github.com/fatumorg/Sylvaris/compare/v1.9.0...v1.9.1
