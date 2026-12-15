@@ -140,7 +140,8 @@ export function move(rows, r, c, dir) {
     return { r: to, c: nearest(rows[to], centre(rows[r], c)) }
 }
 
-export const DEFAULT_KEYBOARD = { layout: "us", size: 1, gamepad: true, combo: true }
+export const DEFAULT_KEYBOARD = { layout: "us", size: 1, gamepad: true, combo: true, show: "manual" }
+export const SHOWS = ["manual", "field"]
 
 export function validateKeyboard(raw) {
     const v = raw !== null && typeof raw === "object" && !Array.isArray(raw) ? raw : {}
@@ -148,7 +149,8 @@ export function validateKeyboard(raw) {
         layout: validLayout(v.layout) ? v.layout : DEFAULT_KEYBOARD.layout,
         size: typeof v.size === "number" && v.size >= 0.6 && v.size <= 1.6 ? v.size : DEFAULT_KEYBOARD.size,
         gamepad: typeof v.gamepad === "boolean" ? v.gamepad : DEFAULT_KEYBOARD.gamepad,
-        combo: typeof v.combo === "boolean" ? v.combo : DEFAULT_KEYBOARD.combo
+        combo: typeof v.combo === "boolean" ? v.combo : DEFAULT_KEYBOARD.combo,
+        show: SHOWS.includes(v.show) ? v.show : DEFAULT_KEYBOARD.show
     })
 }
 
@@ -160,4 +162,10 @@ export function textFor(key, shift, alt) {
     if (key.sym === "space")
         return " "
     return labelFor(key, shift, alt)
+}
+
+export const IM_VARIABLES = ["XMODIFIERS", "GTK_IM_MODULE", "QT_IM_MODULE", "SDL_IM_MODULE", "INPUT_METHOD"]
+
+export function otherInputMethod(env) {
+    return IM_VARIABLES.some(name => /fcitx|ibus|kime|uim|hime|nimf/i.test(String(env(name) || "")))
 }

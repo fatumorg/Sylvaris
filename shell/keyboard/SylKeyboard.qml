@@ -28,6 +28,8 @@ Scope {
     readonly property int unit: Math.round(Tokens.keyboardUnit * root.cfg.size)
     readonly property int gap: Math.round(root.unit / 9)
     readonly property bool focusing: root.wanted && root.mode === "focus" && !root.sending
+    readonly property int boardWidth: root.unit * 15 + root.gap * 16
+    readonly property bool fielded: root.cfg.show === "field" && InputMethod.active && !InputMethod.grabbing && !root.wanted
     property Item grid: null
 
     signal opened
@@ -97,6 +99,8 @@ Scope {
     function state(): var {
         return {
             open: root.wanted,
+            field: root.fielded,
+            show: root.cfg.show,
             mode: root.mode,
             page: root.page,
             shift: root.shift,
@@ -291,8 +295,8 @@ Scope {
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.bottom: parent.bottom
                 anchors.bottomMargin: Tokens.edgeMargin
-                width: Math.min(win.width - Tokens.edgeMargin * 2, root.unit * 15 + root.gap * 16)
-                height: column.implicitHeight + root.gap * 2
+                width: Math.min(win.width - Tokens.edgeMargin * 2, root.boardWidth)
+                height: board.implicitHeight
                 focus: true
 
                 Keys.onPressed: event => {
@@ -321,80 +325,111 @@ Scope {
                     event.accepted = true;
                 }
 
-                Glass {
+                Loader {
+                    id: board
                     anchors.fill: parent
-                    radius: Tokens.radiusPanel
-                    role: "panel"
+                    sourceComponent: boardComp
+                }
+            }
+        }
+    }
+
+    Component {
+        id: boardComp
+
+        Item {
+            implicitHeight: column.implicitHeight + root.gap * 2
+
+            Glass {
+                anchors.fill: parent
+                radius: Tokens.radiusPanel
+                role: "panel"
+            }
+
+            Column {
+                id: column
+                anchors.fill: parent
+                anchors.margins: root.gap
+                spacing: root.gap
+
+                Item {
+                    width: parent.width
+                    height: root.mode === "focus" ? root.unit * 0.8 : 0
+                    visible: height > 0
+
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        x: root.gap
+                        width: parent.width - root.gap * 2
+                        elide: Text.ElideLeft
+                        text: root.preview === "" ? "Type with the d-pad, then press Start" : root.preview
+                        color: root.preview === "" ? Theme.textDim : Theme.text
+                        font.family: Tokens.fontUi
+                        font.pixelSize: Tokens.titleSize
+                    }
                 }
 
                 Column {
-                    id: column
-                    anchors.fill: parent
-                    anchors.margins: root.gap
+                    id: grid
+                    width: parent.width
                     spacing: root.gap
+                    Component.onCompleted: root.grid = grid
+                    Component.onDestruction: root.grid = null
 
-                    Item {
-                        width: parent.width
-                        height: root.mode === "focus" ? root.unit * 0.8 : 0
-                        visible: height > 0
+                    Repeater {
+                        model: root.rows.length
 
-                        Text {
-                            anchors.verticalCenter: parent.verticalCenter
-                            x: root.gap
-                            width: parent.width - root.gap * 2
-                            elide: Text.ElideLeft
-                            text: root.preview === "" ? "Type with the d-pad, then press Start" : root.preview
-                            color: root.preview === "" ? Theme.textDim : Theme.text
-                            font.family: Tokens.fontUi
-                            font.pixelSize: Tokens.titleSize
-                        }
-                    }
+                        Item {
+                            id: line
+                            required property int index
+                            readonly property var cells: root.rows[line.index]
+                            readonly property real total: line.cells.reduce((s, k) => s + k.width, 0)
+                            readonly property real per: (grid.width - root.gap * (line.cells.length - 1)) / line.total
+                            property alias keys: keys
+                            width: grid.width
+                            height: root.unit
 
-                    Column {
-                        id: grid
-                        width: parent.width
-                        spacing: root.gap
-                        Component.onCompleted: root.grid = grid
-                        Component.onDestruction: root.grid = null
+                            Row {
+                                id: keys
+                                spacing: root.gap
 
-                        Repeater {
-                            model: root.rows.length
+                                Repeater {
+                                    model: line.cells.length
 
-                            Item {
-                                id: line
-                                required property int index
-                                readonly property var cells: root.rows[line.index]
-                                readonly property real total: line.cells.reduce((s, k) => s + k.width, 0)
-                                readonly property real per: (grid.width - root.gap * (line.cells.length - 1)) / line.total
-                                property alias keys: keys
-                                width: grid.width
-                                height: root.unit
-
-                                Row {
-                                    id: keys
-                                    spacing: root.gap
-
-                                    Repeater {
-                                        model: line.cells.length
-
-                                        KeyCap {
-                                            required property int index
-                                            readonly property var key: line.cells[index]
-                                            width: key.width * line.per
-                                            height: root.unit
-                                            label: K.labelFor(key, root.upper, root.alt)
-                                            lit: key.action === "shift" && root.shift || key.action === "caps" && root.caps || key.action === "alt" && root.alt
-                                            focused: root.mode === "focus" && root.row === line.index && root.col === index
-                                            repeats: key.action === "backspace"
-                                            enabled: key.action !== undefined || VirtualInput.available
-                                            onHit: root.hit(key, true)
-                                        }
+                                    KeyCap {
+                                        required property int index
+                                        readonly property var key: line.cells[index]
+                                        width: key.width * line.per
+                                        height: root.unit
+                                        label: K.labelFor(key, root.upper, root.alt)
+                                        lit: key.action === "shift" && root.shift || key.action === "caps" && root.caps || key.action === "alt" && root.alt
+                                        focused: root.mode === "focus" && root.row === line.index && root.col === index
+                                        repeats: key.action === "backspace"
+                                        enabled: key.action !== undefined || VirtualInput.available
+                                        onHit: root.hit(key, true)
                                     }
                                 }
                             }
                         }
                     }
                 }
+            }
+        }
+    }
+
+    LazyLoader {
+        active: root.fielded
+
+        InputPopupWindow {
+            visible: true
+            implicitWidth: root.boardWidth
+            implicitHeight: fieldBoard.implicitHeight
+            color: "transparent"
+
+            Loader {
+                id: fieldBoard
+                anchors.fill: parent
+                sourceComponent: boardComp
             }
         }
     }

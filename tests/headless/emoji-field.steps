@@ -1,0 +1,34 @@
+sleep 1.5
+bg foot cat
+sleep 2
+syl emoji open
+wait sylvaris emoji state | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["open"] is True and d["mode"] == "field", d'
+sleep 0.5
+shot emoji-field
+bg wtype -k Shift_L party
+sleep 0.6
+check sylvaris emoji state | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["query"] == "party" and d["shown"] >= 1, d'
+bg wtype -k Shift_L -k Return
+wait sylvaris emoji state | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["open"] is True and d["typed"] == "\U0001f973", d'
+bg wtype -k Shift_L -k BackSpace -k BackSpace -k BackSpace -k BackSpace -k BackSpace
+sleep 0.6
+check sylvaris emoji state | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["query"] == "", d'
+bg wtype -k Shift_L -k Tab
+sleep 0.4
+check sylvaris emoji state | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["tab"] == "Smileys & Emotion", d'
+pointer move 62 244 click 1
+wait sylvaris emoji state | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["open"] is True and d["typed"] == "\U0001f600", d'
+shot emoji-field-typed
+pointer move 2000 1200 click 3
+wait sylvaris emoji state | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["open"] is False, d'
+syl emoji open
+wait sylvaris emoji state | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["mode"] == "field", d'
+bg wtype -k Shift_L -k Escape
+wait sylvaris emoji state | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["open"] is False, d'
+bg wtype -k Shift_L x
+sleep 0.4
+syl emoji open
+wait sylvaris emoji state | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["mode"] == "field", d'
+sway kill
+wait sylvaris emoji state | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["open"] is False, d'
+shot emoji-field-closed

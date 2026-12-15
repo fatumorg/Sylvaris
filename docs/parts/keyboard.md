@@ -7,6 +7,10 @@ sylvaris set parts.keyboard true
 sylvaris keyboard toggle
 ```
 
+## When it shows
+
+`keyboard.show` is `manual` by default: the keyboard waits for a shortcut, `sylvaris keyboard open` or Select and Start. Set it to `field` and it also pops up right under any text field you click, and hides again when the field loses focus. That uses the Wayland input method protocol, so it stays off when your environment names fcitx, IBus or another input method, and only apps that report their text fields (most Wayland apps; not XWayland) bring it up.
+
 ## Two ways to type
 
 - **Pointer.** Click or tap keys with a mouse. Each key goes straight to the app you were using, and the keyboard never takes focus away from it. Hold ⌫ to keep deleting.

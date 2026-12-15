@@ -6,7 +6,14 @@ All notable changes to Sylvaris are listed here. The format follows [Keep a Chan
 
 ### Added
 
+- SylEmoji opens right under the focused text field and types through the Wayland input method; it stays open after a pick and closes on Escape, a left or right click outside it, or when the field loses focus
+- SylKeyboard can pop up under any text field you click and hide when it loses focus (`keyboard.show`: `field`)
+- With no text field focused, SylEmoji opens under the mouse pointer on Hyprland (`placement.emoji`: `pointer`, the new default)
 - SylStack 1.2.0: `InputMethod` and `InputPopupWindow` (input-method-unstable-v2), for parts that pop up under a text field
+
+### Changed
+
+- A right click outside a panel closes it, like a left click
 
 ## [1.10.1] - 2026-12-13
 

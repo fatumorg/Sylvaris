@@ -330,7 +330,7 @@
   "placement": {
     "media": "auto",
     "clip": "top-center",
-    "emoji": "top-center",
+    "emoji": "pointer",
     "capture": "top-center",
     "access": "top-center",
     "diver": "center",
@@ -372,7 +372,8 @@
     "layout": "us",
     "size": 1,
     "gamepad": true,
-    "combo": true
+    "combo": true,
+    "show": "manual"
   },
   "keybinds": {},
   "plugins": {

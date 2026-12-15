@@ -40,6 +40,7 @@ import "lib/eq.mjs" as E
 import "lib/settings.mjs" as S
 import "lib/modules.mjs" as M
 import "lib/settingsIndex.mjs" as X
+import "lib/keyboard.mjs" as K
 
 ShellRoot {
     id: root
@@ -537,6 +538,12 @@ ShellRoot {
         active: root.on("keyboard")
 
         SylKeyboard {}
+    }
+
+    Binding {
+        target: InputMethod
+        property: "enabled"
+        value: (root.on("emoji") || root.on("keyboard") && Settings.values.keyboard.show === "field") && !K.otherInputMethod(name => Stack.env(name))
     }
 
     LazyLoader {

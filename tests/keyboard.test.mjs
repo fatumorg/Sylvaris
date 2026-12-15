@@ -1,6 +1,6 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { LAYOUTS, PAGES, validLayout, rowsFor, symFor, labelFor, move, textFor, DEFAULT_KEYBOARD, validateKeyboard } from "../shell/lib/keyboard.mjs"
+import { LAYOUTS, PAGES, validLayout, rowsFor, symFor, labelFor, move, textFor, DEFAULT_KEYBOARD, validateKeyboard, otherInputMethod } from "../shell/lib/keyboard.mjs"
 import { DEFAULT_SETTINGS, validateSettings } from "../shell/lib/settings.mjs"
 
 const find = (rows, label) => {
@@ -76,9 +76,9 @@ test("moving onto a shorter row picks the nearest key centre", () => {
 })
 
 test("keyboard settings fall back to defaults when invalid", () => {
-    assert.deepEqual(DEFAULT_KEYBOARD, { layout: "us", size: 1, gamepad: true, combo: true })
-    assert.deepEqual(validateKeyboard({ layout: "pl", size: 1.4, gamepad: false, combo: false }), { layout: "pl", size: 1.4, gamepad: false, combo: false })
-    assert.deepEqual(validateKeyboard({ layout: "de", size: 2, gamepad: "yes", combo: 1 }), DEFAULT_KEYBOARD)
+    assert.deepEqual(DEFAULT_KEYBOARD, { layout: "us", size: 1, gamepad: true, combo: true, show: "manual" })
+    assert.deepEqual(validateKeyboard({ layout: "pl", size: 1.4, gamepad: false, combo: false, show: "field" }), { layout: "pl", size: 1.4, gamepad: false, combo: false, show: "field" })
+    assert.deepEqual(validateKeyboard({ layout: "de", size: 2, gamepad: "yes", combo: 1, show: "always" }), DEFAULT_KEYBOARD)
     assert.equal(validateKeyboard({ size: 0.5 }).size, 1)
     assert.equal(validateKeyboard(null).layout, "us")
     assert.equal(validateKeyboard({ extra: 3 }).extra, 3)
@@ -99,4 +99,13 @@ test("only text keys put text in the focus mode preview", () => {
         assert.equal(textFor(find(rows, label), false, false), "", label)
     assert.equal(textFor(null, false, false), "")
     assert.equal(textFor(find(rowsFor("us", "symbols"), "{"), false, false), "{")
+})
+
+test("another input method in the environment keeps Sylvaris from taking the input method slot", () => {
+    const env = vars => name => vars[name] || ""
+    assert.equal(otherInputMethod(env({})), false)
+    assert.equal(otherInputMethod(env({ XMODIFIERS: "@im=fcitx" })), true)
+    assert.equal(otherInputMethod(env({ GTK_IM_MODULE: "ibus" })), true)
+    assert.equal(otherInputMethod(env({ QT_IM_MODULE: "wayland" })), false)
+    assert.equal(otherInputMethod(env({ XMODIFIERS: "@im=none" })), false)
 })

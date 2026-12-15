@@ -8,7 +8,10 @@ sleep 0.6
 check sylvaris emoji state | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["query"] == "red heart" and d["shown"] >= 1, d'
 shot emoji-search
 bg wtype -k Shift_L -k Return
-wait sylvaris emoji state | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["open"] is False and d["typed"] == "❤️" and d["recent"][0] == "❤️", d'
+wait sylvaris emoji state | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["open"] is True and d["mode"] == "corner" and d["typed"] == "❤️" and d["recent"][0] == "❤️", d'
+sleep 0.5
+pointer move 2400 1300 click 3
+wait sylvaris emoji state | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["open"] is False, d'
 syl emoji open
 sleep 0.8
 check sylvaris emoji state | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["tab"] == "Recent" and d["shown"] == 1, d'

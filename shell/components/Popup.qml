@@ -16,12 +16,16 @@ Scope {
     property string from: ""
     property real fromInset: 0
     readonly property var local: Settings.at(root.screenInfo ? root.screenInfo.name : Compositor.focusedName())
-    readonly property string placed: root.from !== "" ? root.from : B.placeCorner(root.corner, root.local.parts.bar ? root.local.bar.position : "top")
+    property bool pointed: false
+    property var at: null
+    readonly property bool atPointer: root.at !== null && root.from === ""
+    readonly property string placed: root.from !== "" ? root.from : root.atPointer ? "top-left" : B.placeCorner(root.corner, root.local.parts.bar ? root.local.bar.position : "top")
     property int panelWidth: Tokens.centerCompactWidth
     property int panelHeight: Tokens.centerHeight
     readonly property int room: root.screenInfo ? Math.max(1, Sc.roomHeight(root.screenInfo.height, root.local.parts.bar ? root.local.bar : null, Tokens.barHeight, Tokens.barMargin, Tokens.edgeMargin) - Math.round(root.fromInset)) : root.panelHeight
     property real radius: Tokens.radiusPanel
     property bool keyboard: true
+    property bool away: false
     property real dim: 0
     property bool shown: false
     property bool wanted: false
@@ -31,6 +35,7 @@ Scope {
     default property alias content: body.data
     readonly property bool live: root.shown || root.phase > 0
     readonly property real grow: M.grow(root.phase, root.from !== "")
+    readonly property var spot: root.atPointer && root.screenInfo ? Sc.belowPoint(root.at, root.screenInfo.width, root.screenInfo.height, root.panelWidth, Math.min(root.panelHeight, root.room), Tokens.edgeMargin, 12) : null
     property var tapAt: null
     readonly property var frame: M.openFrame(Tokens.openStyle, root.phase, root.placed, {
         origin: root.tapAt,
@@ -64,6 +69,26 @@ Scope {
             if (!root.wanted)
                 return;
             root.screenInfo = Compositor.screenFor(Compositor.focusedName());
+            root.place();
+        });
+    }
+
+    function place(): void {
+        root.at = null;
+        if (!root.pointed) {
+            root.reveal();
+            return;
+        }
+        Compositor.pointer(p => {
+            if (!root.wanted)
+                return;
+            if (p !== null) {
+                root.screenInfo = p.screen;
+                root.at = {
+                    x: p.x,
+                    y: p.y
+                };
+            }
             root.reveal();
         });
     }
@@ -91,7 +116,7 @@ Scope {
         root.from = "";
         root.fromInset = 0;
         root.screenInfo = screen;
-        root.reveal();
+        root.place();
     }
 
     function toggleFrom(screen: var, from: string, inset: real): void {
@@ -165,6 +190,7 @@ Scope {
 
             MouseArea {
                 anchors.fill: parent
+                acceptedButtons: Qt.LeftButton | Qt.RightButton
                 onClicked: root.close()
             }
         }
@@ -175,7 +201,7 @@ Scope {
 
         PanelWindow {
             id: win
-            visible: root.live
+            visible: root.live && !root.away
             screen: root.screenInfo
             anchors {
                 top: root.placed.indexOf("top") === 0
@@ -184,9 +210,9 @@ Scope {
                 right: root.placed.indexOf("right") > 0
             }
             margins {
-                top: Tokens.edgeMargin + (root.placed.indexOf("top") === 0 ? root.fromInset : 0)
+                top: root.spot !== null ? root.spot.y : Tokens.edgeMargin + (root.placed.indexOf("top") === 0 ? root.fromInset : 0)
                 bottom: Tokens.edgeMargin + (root.placed.indexOf("bottom") === 0 ? root.fromInset : 0)
-                left: Tokens.edgeMargin
+                left: root.spot !== null ? root.spot.x : Tokens.edgeMargin
                 right: Tokens.edgeMargin
             }
             implicitWidth: root.panelWidth

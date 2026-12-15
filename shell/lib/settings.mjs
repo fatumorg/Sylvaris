@@ -31,7 +31,7 @@ export const CORNERS = ["top-left", "top-center", "top-right"]
 export { REVEALS }
 export const PERFORMANCE = ["off", "auto", "on"]
 export const PLACES = CORNERS.concat("center")
-export const DEFAULT_PLACEMENT = { media: "auto", clip: "top-center", emoji: "top-center", capture: "top-center", access: "top-center", diver: "center", fatest: "top-right", rgb: "top-right", temp: "top-right" }
+export const DEFAULT_PLACEMENT = { media: "auto", clip: "top-center", emoji: "pointer", capture: "top-center", access: "top-center", diver: "center", fatest: "top-right", rgb: "top-right", temp: "top-right" }
 export const CENTER_TILES = ["wifi", "bluetooth", "night", "dnd", "hotspot"]
 
 export const PARTS = {
@@ -415,7 +415,7 @@ export function validateSettings(raw, userLooks) {
     const place = isObject(v.placement) ? v.placement : {}
     v.placement = Object.assign({}, place)
     for (const key of Object.keys(DEFAULT_PLACEMENT))
-        v.placement[key] = PLACES.includes(place[key]) || key === "media" && place[key] === "auto" ? place[key] : DEFAULT_PLACEMENT[key]
+        v.placement[key] = PLACES.includes(place[key]) || key === "media" && place[key] === "auto" || key === "emoji" && place[key] === "pointer" ? place[key] : DEFAULT_PLACEMENT[key]
     v.capture = validateCapture(v.capture)
     v.access = validateAccess(v.access)
     v.keyboard = validateKeyboard(v.keyboard)

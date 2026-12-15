@@ -11,6 +11,7 @@ Singleton {
     readonly property string name: Stack.env("HYPRLAND_INSTANCE_SIGNATURE") ? "hyprland" : Stack.env("NIRI_SOCKET") ? "niri" : Stack.env("SWAYSOCK") ? "sway" : "unknown"
     property string niriFocused: ""
     property var pending: []
+    property var pointerWaiting: []
     property var niriState: ({
             workspaces: [],
             windows: []
@@ -176,6 +177,39 @@ Singleton {
         return i < 0 ? null : Stack.screens[i];
     }
 
+    function pointer(callback: var): void {
+        if (!root.can("pointer")) {
+            callback(null);
+            return;
+        }
+        root.pointerWaiting = root.pointerWaiting.concat([callback]);
+        if (!pointerQuery.running)
+            pointerQuery.running = true;
+    }
+
+    function pointerFound(text: string): void {
+        let at = null;
+        try {
+            const p = JSON.parse(text);
+            const hit = Screens.screenAt(Stack.screens.map(s => ({
+                            x: s.x,
+                            y: s.y,
+                            width: s.width,
+                            height: s.height
+                        })), p.x, p.y);
+            if (hit !== null)
+                at = {
+                    screen: Stack.screens[hit.index],
+                    x: hit.x,
+                    y: hit.y
+                };
+        } catch (e) {}
+        const callbacks = root.pointerWaiting;
+        root.pointerWaiting = [];
+        for (const cb of callbacks)
+            cb(at);
+    }
+
     function flush(): void {
         const callbacks = root.pending;
         root.pending = [];
@@ -259,6 +293,18 @@ Singleton {
                 timeout.stop();
                 root.flush();
             }
+        }
+    }
+
+    Process {
+        id: pointerQuery
+        command: ["hyprctl", "-j", "cursorpos"]
+        stdout: StdioCollector {
+            onStreamFinished: root.pointerFound(text)
+        }
+        onExited: code => {
+            if (code !== 0)
+                root.pointerFound("");
         }
     }
 }

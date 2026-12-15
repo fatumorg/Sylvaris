@@ -415,7 +415,7 @@ Explained in [configuration](../configuration.md#where-panels-open).
 |---|---|:---:|
 | `placement.media` | `"auto"` | yes |
 | `placement.clip` | `"top-center"` | yes |
-| `placement.emoji` | `"top-center"` | yes |
+| `placement.emoji` | `"pointer"` | yes |
 | `placement.capture` | `"top-center"` | yes |
 | `placement.access` | `"top-center"` | yes |
 | `placement.diver` | `"center"` | yes |
@@ -478,6 +478,7 @@ Explained in [access](../parts/access.md).
 | `keyboard.size` | `1` |  |
 | `keyboard.gamepad` | `true` |  |
 | `keyboard.combo` | `true` |  |
+| `keyboard.show` | `"manual"` |  |
 
 ## keybinds
 

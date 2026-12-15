@@ -87,7 +87,7 @@ Column {
                 {
                     key: "emoji",
                     title: "Emoji",
-                    subtitle: "Where SylEmoji opens"
+                    subtitle: "Where SylEmoji opens when no text field is focused; Pointer needs Hyprland"
                 },
                 {
                     key: "capture",
@@ -130,6 +130,11 @@ Column {
                             {
                                 key: "auto",
                                 label: "Auto"
+                            }
+                        ] : modelData.key === "emoji" ? [
+                            {
+                                key: "pointer",
+                                label: "Pointer"
                             }
                         ] : []).concat(host.corners, [
                         {

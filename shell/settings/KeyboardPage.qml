@@ -75,6 +75,28 @@ Column {
         }
 
         SettingRow {
+            title: "Show it"
+            key: "keyboard.show"
+            subtitle: "When opened waits for a shortcut or sylvaris keyboard open; On text fields pops it up under the field you click and hides it when the field loses focus"
+
+            Segmented {
+                width: 300
+                options: [
+                    {
+                        key: "manual",
+                        label: "When opened"
+                    },
+                    {
+                        key: "field",
+                        label: "On text fields"
+                    }
+                ]
+                current: root.cfg.show
+                onPicked: key => Settings.put("keyboard.show", key)
+            }
+        }
+
+        SettingRow {
             title: "Layout"
             key: "keyboard.layout"
             subtitle: "What the keys show; typing works with any system layout"

@@ -1,0 +1,19 @@
+sleep 1.5
+syl set parts.keyboard true
+syl set keyboard.show field
+sleep 1.5
+check sylvaris keyboard state | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["show"] == "field" and d["field"] is False and d["open"] is False, d'
+bg foot cat
+wait sylvaris keyboard state | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["field"] is True and d["open"] is False, d'
+sleep 0.6
+shot keyboard-field
+pointer move 120 140 click 1
+sleep 0.6
+shot keyboard-field-typed
+check sylvaris keyboard state | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["field"] is True, d'
+sway kill
+wait sylvaris keyboard state | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["field"] is False, d'
+syl set keyboard.show manual
+bg foot cat
+sleep 2
+check sylvaris keyboard state | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["field"] is False and d["open"] is False, d'

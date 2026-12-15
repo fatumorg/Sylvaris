@@ -273,13 +273,14 @@ export const CAPABILITY_LABELS = {
     zoom: "Screen zoom in SylAccessibility",
     filters: "Colour filters in SylAccessibility",
     performance: "Performance mode also trims the compositor",
-    virtualDisplay: "Virtual display for a tablet over VNC"
+    virtualDisplay: "Virtual display for a tablet over VNC",
+    pointer: "SylEmoji opens under the mouse pointer"
 }
 
 export const CAPABILITIES = {
-    hyprland: { keybinds: true, previews: true, minimize: true, windowShot: true, zoom: true, filters: true, performance: true, virtualDisplay: true },
-    niri: { keybinds: false, previews: false, minimize: false, windowShot: false, zoom: false, filters: false, performance: false, virtualDisplay: false },
-    sway: { keybinds: true, previews: false, minimize: true, windowShot: true, zoom: false, filters: false, performance: true, virtualDisplay: false }
+    hyprland: { keybinds: true, previews: true, minimize: true, windowShot: true, zoom: true, filters: true, performance: true, virtualDisplay: true, pointer: true },
+    niri: { keybinds: false, previews: false, minimize: false, windowShot: false, zoom: false, filters: false, performance: false, virtualDisplay: false, pointer: false },
+    sway: { keybinds: true, previews: false, minimize: true, windowShot: true, zoom: false, filters: false, performance: true, virtualDisplay: false, pointer: false }
 }
 
 export function virtualOutput(name, action, output) {
