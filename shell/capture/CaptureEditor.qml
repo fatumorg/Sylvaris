@@ -353,23 +353,18 @@ Scope {
         id: winLoader
         active: root.file !== ""
 
-        PanelWindow {
+        FloatingWindow {
             id: win
 
             property alias frame: frame
 
-            screen: root.screenInfo
-            anchors {
-                top: true
-                bottom: true
-                left: true
-                right: true
-            }
+            title: root.file.split("/").pop() + " — SylCapture"
+            implicitWidth: root.screenInfo ? Math.round(root.screenInfo.width * 0.7) : 1280
+            implicitHeight: root.screenInfo ? Math.round(root.screenInfo.height * 0.75) : 860
+            minimumSize: Qt.size(760, 520)
             color: "transparent"
-            exclusionMode: ExclusionMode.Ignore
-            WlrLayershell.layer: WlrLayer.Overlay
-            WlrLayershell.namespace: "sylcapture-editor"
-            WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+            BackgroundEffect.blurRegion: Resin.enabled ? blur : null
+            onClosed: root.close()
 
             function refocus(): void {
                 keys.forceActiveFocus();
@@ -377,10 +372,17 @@ Scope {
 
             Component.onCompleted: keys.forceActiveFocus()
 
-            Backdrop {
+            Region {
+                id: blur
+                width: win.width
+                height: win.height
+            }
+
+            Glass {
+                role: "capture"
                 anchors.fill: parent
-                reveal: root.reveal
-                dim: 0.55
+                raised: true
+                offColor: Theme.surface
             }
 
             Item {

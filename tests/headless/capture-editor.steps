@@ -9,16 +9,16 @@ syl state capture
 check grep -q '"loaded":true' "$OUT/ipc.log"
 bg wtype -k Shift_L x
 sleep 0.3
-pointer move 170 116 mousedown 1 move 820 200 mouseup 1
+pointer move 300 260 mousedown 1 move 822 300 mouseup 1
 bg wtype -k Shift_L a
 sleep 0.3
-pointer move 700 500 mousedown 1 move 900 650 move 1100 800 mouseup 1
+pointer move 702 582 mousedown 1 move 902 732 move 1102 882 mouseup 1
 bg wtype -k Shift_L r
 sleep 0.3
-pointer move 1300 400 mousedown 1 move 1700 700 mouseup 1
+pointer move 1302 482 mousedown 1 move 1702 782 mouseup 1
 bg wtype -k Shift_L t
 sleep 0.3
-pointer move 1300 900 click 1
+pointer move 1302 982 click 1
 sleep 0.3
 bg wtype -k Shift_L Hello
 sleep 0.3
@@ -38,11 +38,11 @@ sleep 1.5
 check ls "$HOME/Pictures/Screenshots/" | grep -q ' edited.png$'
 bg wtype -k Shift_L t
 sleep 0.3
-pointer move 1300 1000 click 1
+pointer move 1302 1082 click 1
 sleep 0.3
 bg wtype -k Shift_L World
 sleep 0.3
-pointer move 690 58 click 1
+pointer move 692 140 click 1
 sleep 0.4
 bg wtype -k Shift_L e
 sleep 0.4
@@ -50,7 +50,7 @@ syl state capture
 check tail -n 3 "$OUT/ipc.log" | grep -q '"tool":"ellipse","ink":"[^"]*","stroke":4,"marks":5'
 bg wtype -k Shift_L c
 sleep 0.3
-pointer move 250 250 mousedown 1 move 1800 1000 mouseup 1
+pointer move 252 332 mousedown 1 move 1802 1082 mouseup 1
 sleep 0.5
 syl state capture
 check tail -n 3 "$OUT/ipc.log" | grep -q '"crop":{"x":[0-9]*,"y":[0-9]*,"w":[0-9]*,"h":[0-9]*}'

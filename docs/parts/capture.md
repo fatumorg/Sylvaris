@@ -24,7 +24,7 @@ The fix-up after recording needs `ffmpeg`. Without it the recording is still sav
 
 ## The editor
 
-`sylvaris capture edit` opens the last screenshot, or any image you name, in the editor. It has a pen, highlighter, line, arrow, rectangle, ellipse, text, pixelate and crop, a colour row that starts with your theme's accent, three widths, and undo and redo for every step. Copy puts the result on the clipboard; Save writes it next to the original as `… edited.png`, at full resolution.
+`sylvaris capture edit` opens the last screenshot, or any image you name, in the editor, a normal window that your compositor places like any other, so on Hyprland and sway it opens on the display your mouse is on. It has a pen, highlighter, line, arrow, rectangle, ellipse, text, pixelate and crop, a colour row that starts with your theme's accent, three widths, and undo and redo for every step. Copy puts the result on the clipboard; Save writes it next to the original as `… edited.png`, at full resolution.
 
 Keys: `P` `H` `L` `A` `R` `E` `T` `X` `C` pick a tool, `1` to `3` the width, `Ctrl+Z` and `Ctrl+Shift+Z` undo and redo, `Delete` clears, `Ctrl+C` copies, `Ctrl+S` saves, `Esc` closes. Set `capture.after` to `edit` to open every new screenshot in it.
 

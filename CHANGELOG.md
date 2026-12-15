@@ -13,6 +13,7 @@ All notable changes to Sylvaris are listed here. The format follows [Keep a Chan
 
 ### Changed
 
+- The screenshot editor is a normal window the compositor places, on the display the mouse is on, instead of a full-screen overlay
 - A right click outside a panel closes it, like a left click
 
 ## [1.10.1] - 2026-12-13
