@@ -371,6 +371,7 @@ void WindowBase::syncVisible()
         configure();
         applySize();
         m_window->create();
+        prepare();
         if (auto *w = dynamic_cast<QtWaylandClient::QWaylandWindow *>(m_window->handle())) {
             connect(w, &QtWaylandClient::QWaylandWindow::wlSurfaceCreated, this, &WindowBase::surfaceCreated, Qt::UniqueConnection);
             connect(w, &QtWaylandClient::QWaylandWindow::wlSurfaceDestroyed, this, &WindowBase::surfaceDestroyed, Qt::UniqueConnection);

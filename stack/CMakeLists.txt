@@ -46,6 +46,7 @@ qt_add_qml_module(sylstack
         src/bluetooth.h src/bluetooth.cpp
         src/vinput.h src/vinput.cpp
         src/gamepad.h src/gamepad.cpp
+        src/imethod.h src/imethod.cpp
     QML_FILES
         qml/FileView.qml
         qml/IconImage.qml
@@ -61,6 +62,7 @@ qt6_generate_wayland_protocol_client_sources(sylstack FILES
     ${CMAKE_CURRENT_SOURCE_DIR}/protocols/hyprland-toplevel-mapping-v1.xml
     ${CMAKE_CURRENT_SOURCE_DIR}/protocols/virtual-keyboard-unstable-v1.xml
     ${CMAKE_CURRENT_SOURCE_DIR}/protocols/wlr-virtual-pointer-unstable-v1.xml
+    ${CMAKE_CURRENT_SOURCE_DIR}/protocols/input-method-unstable-v2.xml
 )
 
 target_include_directories(sylstack PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)

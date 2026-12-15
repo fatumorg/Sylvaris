@@ -251,6 +251,7 @@ signals:
 
 protected:
     virtual void configure() {}
+    virtual void prepare() {}
     virtual void applySize();
     virtual bool releaseOnHide() const { return false; }
     void recreate();

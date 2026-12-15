@@ -4,6 +4,10 @@ All notable changes to Sylvaris are listed here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+### Added
+
+- SylStack 1.2.0: `InputMethod` and `InputPopupWindow` (input-method-unstable-v2), for parts that pop up under a text field
+
 ## [1.10.1] - 2026-12-13
 
 ### Fixed
