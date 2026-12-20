@@ -85,7 +85,7 @@ Popup {
         return (full ? "New moon " : "Full moon ") + root.relativeDay(t) + " · " + Qt.formatDate(new Date(t), "ddd d MMM");
     }
 
-    function place(): string {
+    function placeName(): string {
         if (Sky.source === "timezone")
             return Sky.zone.split("/").pop().replace(/_/g, " ");
         if (Sky.source === "config")
@@ -146,7 +146,7 @@ Popup {
             textFormat: Text.PlainText
             id: dateText
             anchors.top: timeRow.bottom
-            text: Qt.formatDate(root.now, "dddd, d MMMM") + (root.place() !== "" ? "  ·  " + root.place() : "")
+            text: Qt.formatDate(root.now, "dddd, d MMMM") + (root.placeName() !== "" ? "  ·  " + root.placeName() : "")
             color: Theme.textDim
             font.family: Tokens.fontUi
             font.pixelSize: Tokens.dateSize
@@ -820,7 +820,7 @@ Popup {
 
                 Text {
                     textFormat: Text.PlainText
-                    text: Weather.now === null ? "" : Weather.now.label + (root.place() !== "" ? " · " + root.place() : "")
+                    text: Weather.now === null ? "" : Weather.now.label + (root.placeName() !== "" ? " · " + root.placeName() : "")
                     color: Theme.text
                     font.family: Tokens.fontUi
                     font.pixelSize: Tokens.smallSize

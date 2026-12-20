@@ -4,6 +4,10 @@ All notable changes to Sylvaris are listed here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+### Fixed
+
+- Clicking the clock opens SylClock again; since 1.11.0 it only lit the clock and never showed the panel
+
 ## [1.11.0] - 2026-12-15
 
 ### Added
