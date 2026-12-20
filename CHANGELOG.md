@@ -4,6 +4,8 @@ All notable changes to Sylvaris are listed here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+## [1.11.1] - 2026-12-20
+
 ### Fixed
 
 - Clicking the clock opens SylClock again; since 1.11.0 it only lit the clock and never showed the panel
@@ -566,7 +568,8 @@ The first official release, out of beta.
 - Relock a lock screen that is still closing and report locks that fail
 - Never prompt or hang on plugin clones and unfreeze settings once the file is gone
 
-[Unreleased]: https://github.com/fatumorg/Sylvaris/compare/v1.11.0...HEAD
+[Unreleased]: https://github.com/fatumorg/Sylvaris/compare/v1.11.1...HEAD
+[1.11.1]: https://github.com/fatumorg/Sylvaris/compare/v1.11.0...v1.11.1
 [1.11.0]: https://github.com/fatumorg/Sylvaris/compare/v1.10.1...v1.11.0
 [1.10.1]: https://github.com/fatumorg/Sylvaris/compare/v1.10.0...v1.10.1
 [1.10.0]: https://github.com/fatumorg/Sylvaris/compare/v1.9.1...v1.10.0
