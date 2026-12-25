@@ -2,13 +2,15 @@
 
 Small folk who live along the bottom of your screen. Bramble, Pim, Odo, Wick, Sorrel and Moth gather reed, clay, slate and glim, build huts, towers, bridges, stairs and lamp posts together, and do the rest of their living in between: chatting, arguing, racing, napping, finding trinkets and giving them away. They hold the ladder for each other, pass materials along and call everyone over for a great hall. They also chase each other across the rooftops, steal blocks, get even, topple a tower now and then, and make up. Nobody scripts it. Each has a character, needs, a short memory and opinions of the others, and decides what to do next from those.
 
-Everything happens in a make-believe world. They never read or change your files.
+They know you are there, too. They look at your pointer, come over to say hello, swing from it, bring you the trinkets they find and are glad when you come back. They sit on your windows, knock on them and peek inside.
+
+Everything happens in a make-believe world. They never read or change your files, and they never move or close a window.
 
 ```sh
 sylvaris plugins enable companions
 sylvaris companions story        # what happened lately
 sylvaris companions state
-sylvaris companions poke pim
+sylvaris companions poke pim     # also: hit, feed
 sylvaris companions skip 30      # play the next 30 minutes at once
 sylvaris companions reset        # start a new world
 ```
@@ -17,9 +19,19 @@ With Home Manager: `programs.sylvaris.plugins.enabled.companions = true;`, and t
 
 ## Living with them
 
-Click one to greet them; click too often and they walk off. Drag to pick one up, and let go while moving to throw them. Everywhere else, clicks go through to whatever is behind.
+| Do this | And they |
+|---|---|
+| Click | say hello; after too many clicks in a row they get cross |
+| Move the pointer back and forth over one slowly | enjoy being petted |
+| Double-click | get a berry |
+| Drag, then let go gently over a window | stay there on a little shelf, and move along with the window |
+| Drag and let go while moving | fly; they can land on the top edge of a window |
+| Right-click, or shake the pointer across one | tumble, get up and fight back, then make up |
 
-- `layer`: `desktop` keeps them behind your windows, `above` in front.
+However rough the play fight, they always end up liking you. Everywhere else, clicks go through to whatever is behind.
+
+- `layer`: `above` keeps them in front of your windows, `desktop` behind. What they build always stays behind your windows.
+- `windows` lets them climb and sit on windows.
 - `screens` and `workspaces` limit where they show. With several screens each has its own settlement, and folk wander between them.
 - `count`, `cell` (size in pixels), `mouse` and `mischief` do what they say.
 - `fps` and `rate` set how often they are drawn and how often the world moves. The world keeps going, undrawn, behind a full-screen window.
@@ -29,8 +41,9 @@ The world is kept in `~/.local/state/sylvaris/companions.json`.
 
 ## Limits
 
-- Wayland does not tell a shell where windows are, so folk do not walk on them.
-- They come over to look at the pointer on Hyprland only; other compositors do not share its position.
+- Window positions come from Hyprland and sway. On niri they stay on the ground.
+- Only Hyprland shares where the pointer is, so on sway and niri they do not come over to it, swing from it or notice it being shaken. Everything you do by clicking works everywhere.
+- Changing `cell` starts a new settlement, because the ground gets a different width.
 
 ## Character packs
 

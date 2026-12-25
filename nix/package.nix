@@ -121,7 +121,7 @@ let
     fatest = [ ];
     rgb = [ python ];
     temp = [ ];
-    companions = [ ];
+    companions = [ python ];
     plugins = [ git ];
     sync = [
       python

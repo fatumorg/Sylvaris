@@ -6,9 +6,11 @@ export const TRAITS = ["diligent", "playful", "curious", "social", "mischief", "
 export const CURIOS = ["a brass button", "a striped feather", "a bent key", "a glass marble", "a tiny bell", "a smooth pebble"]
 export const LAYERS = ["desktop", "above"]
 export const ROWS = 12
-export const DEFAULT_COMPANIONS = { count: 5, pack: "", fps: 30, rate: 10, cell: 24, layer: "desktop", screens: [], workspaces: [], mouse: true, mischief: true, away: true }
+export const DEFAULT_COMPANIONS = { count: 5, pack: "", fps: 30, rate: 10, cell: 30, layer: "above", screens: [], workspaces: [], mouse: true, windows: true, mischief: true, away: true }
 
-const SPEED = 2.1
+const SPEED = 2.5
+const REACH = 20
+const FOND = 0.5
 const GRAVITY = 26
 const BAG = 6
 const LOG = 80
@@ -17,12 +19,12 @@ const PROJECTS = 6
 const WORK = ["build", "gather", "clear", "propose", "retire", "empty"]
 
 export const CAST = [
-    { id: "bramble", name: "Bramble", head: "sprout", body: "#2f8f83", trim: "#d9e7a6", likes: "reed", traits: { diligent: 0.9, playful: 0.4, curious: 0.5, social: 0.6, mischief: 0.1, grumpy: 0.2 } },
-    { id: "pim", name: "Pim", head: "acorn", body: "#d9748f", trim: "#6b4636", likes: "clay", traits: { diligent: 0.35, playful: 0.95, curious: 0.6, social: 0.8, mischief: 0.85, grumpy: 0.1 } },
-    { id: "odo", name: "Odo", head: "bell", body: "#8a5a44", trim: "#e3c08a", likes: "slate", traits: { diligent: 0.85, playful: 0.2, curious: 0.2, social: 0.35, mischief: 0.05, grumpy: 0.8 } },
-    { id: "wick", name: "Wick", head: "lantern", body: "#b9a27a", trim: "#ffe7a8", likes: "glim", traits: { diligent: 0.5, playful: 0.5, curious: 0.95, social: 0.5, mischief: 0.3, grumpy: 0.2 } },
-    { id: "sorrel", name: "Sorrel", head: "tufts", body: "#66788c", trim: "#f2b8a0", likes: "reed", traits: { diligent: 0.65, playful: 0.6, curious: 0.4, social: 0.9, mischief: 0.4, grumpy: 0.3 } },
-    { id: "moth", name: "Moth", head: "moth", body: "#4c4a57", trim: "#efe6d2", likes: "glim", traits: { diligent: 0.4, playful: 0.45, curious: 0.8, social: 0.2, mischief: 0.55, grumpy: 0.45 } }
+    { id: "bramble", name: "Bramble", head: "sprout", body: "#3fb3a3", trim: "#d9e7a6", likes: "reed", traits: { diligent: 0.9, playful: 0.4, curious: 0.5, social: 0.6, mischief: 0.1, grumpy: 0.2 } },
+    { id: "pim", name: "Pim", head: "acorn", body: "#ec8ea6", trim: "#6b4636", likes: "clay", traits: { diligent: 0.35, playful: 0.95, curious: 0.6, social: 0.8, mischief: 0.85, grumpy: 0.1 } },
+    { id: "odo", name: "Odo", head: "bell", body: "#c98457", trim: "#e3c08a", likes: "slate", traits: { diligent: 0.85, playful: 0.2, curious: 0.2, social: 0.35, mischief: 0.05, grumpy: 0.8 } },
+    { id: "wick", name: "Wick", head: "lantern", body: "#d8c391", trim: "#ffe7a8", likes: "glim", traits: { diligent: 0.5, playful: 0.5, curious: 0.95, social: 0.5, mischief: 0.3, grumpy: 0.2 } },
+    { id: "sorrel", name: "Sorrel", head: "tufts", body: "#93a9c1", trim: "#f2b8a0", likes: "reed", traits: { diligent: 0.65, playful: 0.6, curious: 0.4, social: 0.9, mischief: 0.4, grumpy: 0.3 } },
+    { id: "moth", name: "Moth", head: "moth", body: "#b7aec9", trim: "#efe6d2", likes: "glim", traits: { diligent: 0.4, playful: 0.45, curious: 0.8, social: 0.2, mischief: 0.55, grumpy: 0.45 } }
 ]
 
 function isObject(v) {
@@ -58,6 +60,7 @@ export function validateCompanions(raw) {
         screens: names(r.screens),
         workspaces: names(r.workspaces),
         mouse: r.mouse !== false,
+        windows: r.windows !== false,
         mischief: r.mischief !== false,
         away: r.away !== false
     }
@@ -220,7 +223,7 @@ function makeFolk(s, c, name) {
         id: c.id, place: name, x: between(s, 2, s.places[name].cols - 2), y: 0, vx: 0, vy: 0, face: rnd(s) < 0.5 ? -1 : 1,
         pose: "stand", since: s.t, held: false, leap: false, air: false, ladder: false, bag: {}, curio: "", mood: 0.6,
         needs: { energy: between(s, 0.6, 1), food: between(s, 0.6, 1), fun: between(s, 0.3, 0.9), company: between(s, 0.3, 0.9) },
-        goal: "", toil: 0, recent: [], plan: [], memory: [], bonds: {}, emote: "", emoteUntil: 0, seen: 0
+        goal: "", toil: 0, recent: [], plan: [], memory: [], bonds: {}, emote: "", emoteUntil: 0, seen: 0, say: "", sayUntil: 0, you: 0.7, on: null, scared: 0, put: false, hp: 5, brawl: false, side: 0, swings: []
     }
 }
 
@@ -245,6 +248,7 @@ export function fit(s, places, cast) {
     for (const f of s.folk) {
         if (!s.order.includes(f.place)) {
             f.place = s.order[0]
+            f.on = null
             f.leap = false
             f.y = 0
             f.ladder = false
@@ -261,6 +265,8 @@ export function save(s) {
     delete out.cast
     delete out.order
     delete out.falls
+    delete out.windows
+    delete out.high
     return JSON.stringify(out)
 }
 
@@ -303,6 +309,7 @@ export function load(text) {
         for (const k of Object.keys(clean.needs))
             clean.needs[k] = num(n[k], 0, 1, 0.6)
         clean.mood = num(f.mood, 0, 1, 0.6)
+        clean.you = num(f.you, FOND, 1, 0.7)
         for (const m of MATERIALS)
             if (isObject(f.bag) && Number.isInteger(f.bag[m]) && f.bag[m] > 0)
                 clean.bag[m] = Math.min(BAG, f.bag[m])
@@ -315,6 +322,7 @@ export function load(text) {
         s.folk.push(clean)
     }
     s.log = v.log.filter(l => isObject(l) && typeof l.text === "string").slice(-LOG).map(l => ({ t: num(l.t, 0, 1e12, 0), at: num(l.at, 0, 1e14, 0), text: l.text.slice(0, 200) }))
+    s.yours = names(v.yours).filter(c => CURIOS.includes(c))
     return s
 }
 
@@ -347,6 +355,32 @@ function emote(s, f, what, secs) {
     f.emoteUntil = s.t + (secs || 2.5)
 }
 
+const LINES = {
+    hello: ["hi!", "oh, it's you!", "hey hey!", "hello up there"],
+    pet: ["hehe", "aww", "more!", "that's nice"],
+    put: ["ooh, nice view", "I live here now", "thanks!", "cosy"],
+    again: ["again!", "wheee!", "higher!"],
+    cross: ["hey!", "put me down!", "rude.", "not funny"],
+    scare: ["eek!", "whoa!", "too fast!"],
+    shake: ["whoa!", "earthquake!", "hold on!"],
+    gone: ["my window!", "aaah!", "who closed that?"],
+    fresh: ["ooh, what's this?", "a new one!", "can I climb it?"],
+    back: ["you're back!", "missed you!", "there you are!"],
+    gift: ["for you!", "I found this", "keep it safe"],
+    yum: ["yum!", "thank you!", "mmm"],
+    idle: ["la la la", "hmm...", "what are you doing?", "need a hand?", "nice colours", "working hard?"],
+    hit: ["ow!", "oof!", "hey!", "bonk"],
+    spar: ["take that!", "en garde!", "my turn!", "come here!"],
+    peace: ["good fight!", "friends?", "you win!", "haha, again?"],
+    out: ["I see stars...", "five more minutes"],
+    ride: ["got you!", "swing me!", "where to?"]
+}
+
+function say(s, f, kind) {
+    f.say = pick(s, LINES[kind])
+    f.sayUntil = s.t + 2.6
+}
+
 function setPose(s, f, pose) {
     if (f.pose !== pose) {
         f.pose = pose
@@ -356,7 +390,7 @@ function setPose(s, f, pose) {
 
 const carried = f => MATERIALS.reduce((n, m) => n + (f.bag[m] || 0), 0)
 const dozing = f => f.plan.length > 0 && f.plan[0].do === "sleep"
-const free = f => !f.held && !f.air && !f.leap && !dozing(f) && !f.ladder && f.y === 0
+const free = f => !f.held && !f.air && !f.leap && f.on === null && !dozing(f) && !f.ladder && f.y === 0
 
 export function missing(place, j) {
     return j.cells.filter(c => place.blocks[key(c.x, c.y)] === undefined)
@@ -368,6 +402,87 @@ function floorAt(place, x, y) {
         if (place.blocks[key(col, r - 1)] !== undefined && r <= y + 0.001)
             return r
     return 0
+}
+
+const windowsAt = (s, name) => s.windows !== undefined && s.windows[name] !== undefined ? s.windows[name] : []
+const highOf = (s, name) => s.high !== undefined && s.high[name] !== undefined ? s.high[name] : ROWS
+
+function ledges(s, name) {
+    const out = []
+    for (const w of windowsAt(s, name)) {
+        if (w.y1 >= 1.5 && w.y1 <= highOf(s, name) - 3.5)
+            out.push({ id: w.id, edge: "top", y: w.y1, x0: w.x0, x1: w.x1, w: w })
+        if (w.y0 >= 1.5)
+            out.push({ id: w.id, edge: "bottom", y: w.y0, x0: w.x0, x1: w.x1, w: w })
+    }
+    return out
+}
+
+function settle(f, w, edge) {
+    f.on = { id: w.id, edge: edge, dx: f.x - w.x0, dy: f.y - w.y1, since: 0 }
+    f.ladder = false
+}
+
+function windowUnder(s, f) {
+    return windowsAt(s, f.place).find(w => f.x > w.x0 && f.x < w.x1 && f.y >= w.y0 - 1 && f.y < w.y1)
+}
+
+function coveredAt(s, name, x) {
+    return windowsAt(s, name).some(w => x > w.x0 && x < w.x1 && w.y0 < 3)
+}
+
+export function setWindows(s, name, list, high) {
+    if (s.windows === undefined)
+        s.windows = {}
+    if (s.high === undefined)
+        s.high = {}
+    if (!has(s.places, name))
+        return
+    const before = s.windows[name]
+    s.windows[name] = list
+    s.high[name] = high
+    for (const f of s.folk) {
+        if (f.place !== name || f.on === null)
+            continue
+        const w = list.find(o => o.id === f.on.id)
+        if (w === undefined) {
+            f.on = null
+            f.air = true
+            f.plan = []
+            emote(s, f, "alarm", 2)
+            say(s, f, "gone")
+            continue
+        }
+        const x = clamp(w.x0 + f.on.dx, w.x0 + 0.3, w.x1 - 0.3)
+        const y = f.on.edge === "bottom" ? w.y0 : Math.max(w.y0, w.y1 + f.on.dy)
+        if (Math.abs(x - f.x) + Math.abs(y - f.y) > 1.5 && f.sayUntil < s.t) {
+            emote(s, f, "alarm", 1.5)
+            say(s, f, "shake")
+        }
+        f.x = clamp(x, 0.5, s.places[name].cols - 0.5)
+        f.y = clamp(y, 0, high)
+    }
+    if (before === undefined || before.length === 0)
+        return
+    const fresh = list.find(w => !before.some(o => o.id === w.id))
+    if (fresh === undefined)
+        return
+    const mid = (fresh.x0 + fresh.x1) / 2
+    const near = s.folk.filter(f => f.place === name && free(f)).sort((a, b) => Math.abs(a.x - mid) - Math.abs(b.x - mid))[0]
+    if (near !== undefined) {
+        emote(s, near, "idea")
+        say(s, near, "fresh")
+        near.goal = "perch"
+        near.plan = [{ do: "look", left: 0.8 }].concat(perchPlan(s, near, fresh))
+    }
+}
+
+function perchPlan(s, f, w) {
+    const x = clamp(between(s, w.x0 + 1, w.x1 - 1), 1, s.places[f.place].cols - 1)
+    const roomy = w.y1 <= highOf(s, f.place) - 3.5 && w.y1 <= REACH
+    const low = Math.max(w.y0, 0)
+    const y = roomy && rnd(s) < 0.7 ? w.y1 : clamp(between(s, low + 2, low + 9), 1.5, Math.max(1.5, Math.min(REACH, w.y1 - 3)))
+    return [{ do: "go", x: x, run: rnd(s) < 0.4 }, { do: "climb", y: y }, { do: "settle", id: w.id }, { do: pick(s, ["knock", "sit", "wave"]), left: between(s, 2, 4) }]
 }
 
 function site(s, place, w) {
@@ -492,7 +607,30 @@ export function topple(s, name, j, cut, why) {
         }
 }
 
+function perched(s, f, ctx) {
+    const w = windowsAt(s, f.place).find(o => o.id === f.on.id)
+    const t = castOf(s, f.id).traits
+    const stay = f.put ? 100 : 40
+    const out = [
+        { goal: "perch", score: 0.6, make: () => [{ do: "sit", left: between(s, 5, 12) }] },
+        { goal: "peek", score: 0.45 + t.curious * 0.3, make: () => [{ do: "peek", left: between(s, 2, 5) }] },
+        { goal: "knock", score: 0.3 + t.mischief * 0.4, make: () => [{ do: "knock", left: between(s, 1.5, 3) }] },
+        { goal: "greet", score: ctx.pointer ? 0.35 + f.you * 0.5 : 0, make: () => {
+            say(s, f, "idle")
+            return [{ do: "wave", left: 2.5 }]
+        } },
+        { goal: "dance", score: (1 - f.needs.fun) * t.playful * 0.9, make: () => [{ do: "dance", left: between(s, 3, 7) }] },
+        { goal: "sleep", score: Math.pow(1 - f.needs.energy, 2) * 2 + (ctx.night ? 0.3 : 0), make: () => [{ do: "sleep", left: between(s, 25, 60) }] },
+        { goal: "leave", score: f.on.since > stay ? 0.4 + (f.on.since - stay) / 60 : f.needs.food < 0.15 ? 1.5 : 0, make: () => [{ do: "off", left: 0.6 }] }
+    ]
+    if (w !== undefined && f.on.edge !== "perch")
+        out.push({ goal: "stroll", score: 0.75, make: () => [{ do: "stroll", x: between(s, w.x0 + 0.5, w.x1 - 0.5) }] })
+    return out
+}
+
 export function choices(s, f, ctx) {
+    if (f.on !== null)
+        return perched(s, f, ctx)
     const place = s.places[f.place]
     const t = castOf(s, f.id).traits
     const n = f.needs
@@ -610,10 +748,26 @@ export function choices(s, f, ctx) {
             const right = i === 0 || i < s.order.length - 1 && rnd(s) < 0.5
             return [{ do: "go", x: right ? place.cols - 0.5 : 0.5 }, { do: "travel", to: s.order[right ? i + 1 : i - 1], right: right }]
         })
-    if (ctx.pointer && ctx.pointer.place === f.place && s.t - f.seen > 40 && Math.abs(ctx.pointer.x - f.x) < 14)
-        add("visit", 0.2 + t.curious * 0.7, () => {
+    const frames = windowsAt(s, f.place).filter(w => w.x1 - w.x0 > 3)
+    if (frames.length > 0)
+        add("perch", 0.45 + t.curious * 0.45, () => perchPlan(s, f, pick(s, frames)))
+    if (coveredAt(s, f.place, f.x))
+        for (const o of out)
+            if (WORK.includes(o.goal))
+                o.score *= 0.55
+    const you = ctx.pointer
+    if (you && you.place === f.place && f.curio !== "" && f.you > 0.35)
+        add("bring", 0.5 + t.social * 0.5, () => [{ do: "go", x: edge(you.x) }, { do: "bring", left: 2.5 }])
+    if (you && you.place === f.place && you.y < 5.5 && s.t - f.seen > 60)
+        add("ride", 0.2 + t.playful * 0.6 + f.you * 0.3, () => {
             f.seen = s.t
-            return [{ do: "go", x: edge(ctx.pointer.x + (f.x < ctx.pointer.x ? -1.5 : 1.5)) }, { do: "wave", left: 2.5 }]
+            return [{ do: "go", x: edge(you.x), run: true }, { do: "ride", left: 5 }]
+        })
+    if (you && you.place === f.place && s.t - f.seen > 25)
+        add("visit", 0.35 + t.curious * 0.4 + f.you * 0.6, () => {
+            say(s, f, "hello")
+            f.seen = s.t
+            return [{ do: "go", x: edge(you.x + (f.x < you.x ? -1.5 : 1.5)), run: Math.abs(you.x - f.x) > 8 }, { do: "wave", left: 2.5 }, { do: "watch", left: between(s, 3, 7) }]
         })
     return out
 }
@@ -771,12 +925,36 @@ function lay(s, f, k) {
     f.plan.push({ do: "cheer", left: 3 })
 }
 
-const POSES = { sleep: "sleep", eat: "eat", look: "look", sit: "sit", dance: "dance", search: "search", gather: "gather", lay: "lay", lift: "lay", cheer: "cheer", talk: "talk", wave: "wave", giggle: "cheer", sulk: "sulk", view: "sit", gift: "offer", empty: "search", hand: "offer", land: "land", skid: "skid", trip: "trip", point: "point" }
+const POSES = { sleep: "sleep", eat: "eat", look: "look", sit: "sit", dance: "dance", search: "search", gather: "gather", lay: "lay", lift: "lay", cheer: "cheer", talk: "talk", wave: "wave", giggle: "cheer", sulk: "sulk", view: "sit", gift: "offer", empty: "search", hand: "offer", bring: "offer", knock: "knock", peek: "peek", watch: "look", off: "point", petted: "petted", out: "out", peace: "wave", treat: "eat", land: "land", skid: "skid", trip: "trip", point: "point" }
 
 function finish(s, f, k) {
     const place = s.places[f.place]
     const n = f.needs
-    if (k.do === "lay")
+    if (k.do === "off") {
+        f.skip = f.on === null ? "" : f.on.id
+        f.on = null
+        f.put = false
+        f.air = true
+        f.vy = 7
+        f.vx = f.face * 3
+    } else if (k.do === "peace") {
+        f.brawl = false
+        f.hp = Math.max(f.hp, 3)
+        f.needs.fun = 1
+        say(s, f, "peace")
+        emote(s, f, "heart", 3)
+    } else if (k.do === "bring") {
+        if (f.curio === "")
+            return
+        if (s.yours === undefined)
+            s.yours = []
+        s.yours = s.yours.concat([f.curio]).slice(-32)
+        tell(s, nameOf(s, f.id) + " brought you " + f.curio)
+        say(s, f, "gift")
+        emote(s, f, "heart")
+        f.curio = ""
+        f.you = Math.min(1, f.you + 0.1)
+    } else if (k.do === "lay")
         lay(s, f, k)
     else if (k.do === "hand") {
         const o = s.folk.find(x => x.id === k.who)
@@ -836,7 +1014,7 @@ function finish(s, f, k) {
     }
 }
 
-function perform(s, f, dt) {
+function perform(s, f, dt, ctx) {
     const place = s.places[f.place]
     const k = f.plan[0]
     const o = k.who === undefined ? undefined : s.folk.find(x => x.id === k.who)
@@ -891,6 +1069,71 @@ function perform(s, f, dt) {
                     topple(s, f.place, j, Math.max(2, j.cells.reduce((m, c) => Math.max(m, c.y), 0) - 1), nameOf(s, f.id) + " landed a bit too hard")
             }
         }
+    } else if (k.do === "settle") {
+        const w = windowsAt(s, f.place).find(o => o.id === k.id)
+        if (w === undefined || f.x < w.x0 || f.x > w.x1) {
+            drop(s, f)
+            return
+        }
+        settle(f, w, Math.abs(f.y - w.y1) < 0.2 ? "top" : Math.abs(f.y - w.y0) < 0.2 ? "bottom" : "perch")
+        f.put = false
+        f.plan.shift()
+    } else if (k.do === "stroll") {
+        const w = f.on === null ? undefined : windowsAt(s, f.place).find(o => o.id === f.on.id)
+        if (w === undefined) {
+            f.plan = []
+            return
+        }
+        const there = toward(s, f, clamp(k.x, w.x0 + 0.3, w.x1 - 0.3), pace, dt, "walk")
+        f.on.dx = f.x - w.x0
+        if (there)
+            f.plan.shift()
+    } else if (k.do === "ride") {
+        const you = ctx.pointer
+        if (!you || you.place !== f.place || k.t === undefined && (Math.abs(you.x - f.x) > 3 || you.y > 7)) {
+            if (k.t === undefined)
+                f.plan = [{ do: "wave", left: 2 }]
+            else
+                drop(s, f)
+            return
+        }
+        if (k.t === undefined) {
+            k.t = 0
+            say(s, f, "ride")
+        }
+        k.t += dt
+        const pull = Math.min(1, dt * 9)
+        f.leap = true
+        f.vx = clamp((you.x - f.x) / dt * pull, -25, 25)
+        f.x = clamp(f.x + (you.x - f.x) * pull, 0.5, place.cols - 0.5)
+        f.y = Math.max(0, f.y + (you.y - 3.4 - f.y) * pull)
+        setPose(s, f, "hang")
+        if (k.t > k.left || Math.abs(f.vx) >= 25) {
+            f.leap = false
+            f.air = true
+            f.vy = 3
+            f.plan = []
+            f.needs.fun = 1
+            f.you = Math.min(1, f.you + 0.08)
+            say(s, f, "again")
+        }
+    } else if (k.do === "spar") {
+        const you = ctx.pointer
+        if (k.t === undefined) {
+            k.t = 0
+            say(s, f, "spar")
+        }
+        k.t += dt
+        k.left -= dt
+        if (f.on === null && you && you.place === f.place && Math.abs(you.x - f.x) > 1.4 && Math.abs(you.x - f.x) < 12)
+            toward(s, f, clamp(you.x + (you.x < f.x ? 1.2 : -1.2), 0.5, place.cols - 0.5), pace * 2, dt, "run")
+        else {
+            if (you && you.place === f.place && Math.abs(you.x - f.x) > 0.2)
+                f.face = you.x < f.x ? -1 : 1
+            setPose(s, f, "punch")
+        }
+        if (k.left <= 0)
+            f.plan.shift()
     } else if (k.do === "steady") {
         k.left -= dt
         if (k.left <= 0 || !o.ladder || Math.abs(o.x - f.x) > 1.2) {
@@ -983,7 +1226,13 @@ function fall(s, f, dt) {
         f.x = clamp(f.x, 0.5, place.cols - 0.5)
         f.vx *= -0.5
     }
-    const ground = floorAt(place, f.x, f.y)
+    let ground = floorAt(place, f.x, f.y)
+    let onto = null
+    for (const l of ledges(s, f.place))
+        if (f.vy <= 0 && l.id !== f.skip && f.x > l.x0 && f.x < l.x1 && l.y <= f.y + 0.001 && l.y > ground) {
+            ground = l.y
+            onto = l
+        }
     f.y += f.vy * dt
     setPose(s, f, "fall")
     if (f.y > ground)
@@ -992,8 +1241,21 @@ function fall(s, f, dt) {
     f.y = ground
     f.vx = f.vy = 0
     f.air = false
+    f.skip = ""
+    if (onto !== null) {
+        settle(f, onto.w, onto.edge)
+        if (f.put)
+            say(s, f, "put")
+    } else
+        f.put = false
     f.plan = [{ do: "land", left: 0.35 }, { do: hard ? "sulk" : "look", left: hard ? 2.5 : 0.8 }]
-    if (hard)
+    if (f.hp <= 0) {
+        f.plan = [{ do: "out", left: 4 }, { do: "peace", left: 2 }]
+        say(s, f, "out")
+        emote(s, f, "dizzy", 4)
+    } else if (f.brawl)
+        f.plan = [{ do: "land", left: 0.35 }, { do: "spar", left: 3 }, { do: "peace", left: 2 }]
+    else if (hard)
         emote(s, f, "dizzy", 3)
 }
 
@@ -1017,18 +1279,45 @@ export function step(s, dt, ctx) {
         n.fun = clamp(n.fun - dt / 260, 0, 1)
         n.company = clamp(n.company - dt / 300, 0, 1)
         f.mood += (n.energy * 0.3 + n.food * 0.3 + n.fun * 0.2 + n.company * 0.2 - f.mood) * dt / 60
+        if (f.say !== "" && s.t > f.sayUntil)
+            f.say = ""
+        if (f.on !== null)
+            f.on.since += dt
+        f.hp = Math.min(5, f.hp + dt / 4)
+        const you = ctx.pointer
+        if (you && you.place === f.place && !f.held && !f.leap && Math.abs(you.x - f.x) < 6 && you.y > f.y - 0.5 && you.y < f.y + 4) {
+            const side = you.x < f.x ? -1 : 1
+            if (f.side !== 0 && side !== f.side && you.speed > 25) {
+                f.swings = f.swings.filter(t => s.t - t < 1.6).concat([s.t])
+                if (f.swings.length >= 3) {
+                    f.swings = []
+                    hit(s, f.id, side)
+                }
+            }
+            f.side = side
+        } else
+            f.side = 0
+        if (you && you.back === true && !dozing(f) && !f.held && !f.air && !f.leap && !f.ladder && rnd(s) < 0.6) {
+            say(s, f, "back")
+            f.plan = [{ do: "cheer", left: 1.5 }, { do: "wave", left: 2 }]
+        } else if (you && you.speed > 70 && you.place === f.place && s.t - f.scared > 15 && !f.held && !f.air && !f.leap && !f.ladder && Math.abs(you.x - f.x) < 2.5 && Math.abs(you.y - f.y - 1.5) < 3) {
+            f.scared = s.t
+            say(s, f, "scare")
+            emote(s, f, "alarm", 1.5)
+            f.plan = [{ do: "trip", left: 1.5 }]
+        }
         if (f.emote !== "" && s.t > f.emoteUntil)
             f.emote = ""
         if (f.held)
             setPose(s, f, "held")
         else if (f.air)
             fall(s, f, dt)
-        else if (!f.ladder && !f.leap && f.y > floorAt(s.places[f.place], f.x, f.y))
+        else if (!f.ladder && !f.leap && f.on === null && f.y > floorAt(s.places[f.place], f.x, f.y))
             drop(s, f)
         else if (f.plan.length === 0)
             think(s, f, ctx)
         else
-            perform(s, f, dt)
+            perform(s, f, dt, ctx)
     }
 }
 
@@ -1038,8 +1327,10 @@ export function grab(s, id) {
         return
     f.held = true
     f.air = f.ladder = f.leap = false
+    f.on = null
     f.plan = []
     emote(s, f, "alarm", 2)
+    say(s, f, castOf(s, id).traits.grumpy > 0.6 ? "cross" : "ride")
 }
 
 export function carry(s, id, x, y) {
@@ -1047,7 +1338,7 @@ export function carry(s, id, x, y) {
     if (f === undefined || !f.held)
         return
     f.x = clamp(x, 0.5, s.places[f.place].cols - 0.5)
-    f.y = clamp(y, 0, ROWS)
+    f.y = clamp(y, 0, highOf(s, f.place))
 }
 
 export function release(s, id, vx, vy) {
@@ -1055,7 +1346,20 @@ export function release(s, id, vx, vy) {
     if (f === undefined || !f.held)
         return
     f.held = false
+    f.skip = ""
+    const w = windowUnder(s, f)
+    if (w !== undefined && Math.abs(vx) + Math.abs(vy) < 3) {
+        settle(f, w, "perch")
+        f.vx = f.vy = 0
+        f.put = true
+        f.you = Math.min(1, f.you + 0.03)
+        say(s, f, "put")
+        f.plan = [{ do: "land", left: 0.35 }, { do: "sit", left: 5 }]
+        return
+    }
     f.air = true
+    f.put = true
+    say(s, f, castOf(s, id).traits.playful > 0.5 ? "again" : "cross")
     f.vx = clamp(vx, -25, 25)
     f.vy = clamp(vy, -25, 18)
     remember(s, f, "was thrown", "you")
@@ -1066,18 +1370,74 @@ export function poke(s, id) {
     if (f === undefined || f.held || f.air || f.leap)
         return
     const pokes = f.memory.filter(m => m.what === "was poked" && s.t - m.t < 30).length
-    const cross = pokes >= 3 || pokes >= 1 && castOf(s, id).traits.grumpy > 0.6
+    const cross = pokes >= 4
     remember(s, f, "was poked", "you")
     emote(s, f, cross ? "storm" : "heart")
-    if (!f.ladder && f.y === 0)
+    say(s, f, cross ? "cross" : "hello")
+    if (!cross)
+        f.you = Math.min(1, f.you + 0.03)
+    if (f.on !== null)
+        f.plan = [{ do: cross ? "sulk" : "wave", left: 2 }]
+    else if (!f.ladder && f.y === 0)
         f.plan = cross ? [{ do: "go", x: clamp(f.x + (f.x < s.places[f.place].cols / 2 ? 10 : -10), 1, s.places[f.place].cols - 1), run: true }, { do: "sulk", left: 3 }] : [{ do: "wave", left: 2 }]
 }
 
-const DOING = { sleep: "having a nap", eat: "eating berries", wander: "out for a walk", sit: "taking a break", dance: "dancing", search: "looking for trinkets", build: "building", gather: "gathering materials", empty: "sorting their bag", propose: "planning something new", retire: "making room for something new", clear: "clearing old blocks", climb: "enjoying the view", prank: "up to something", chat: "chatting", tag: "playing tag", race: "racing", gift: "giving a present", travel: "travelling", visit: "watching your pointer", supply: "bringing materials to a friend", steady: "holding the ladder", revenge: "getting even", chase: "running over the rooftops" }
+export function hit(s, id, dir) {
+    const f = s.folk.find(o => o.id === id)
+    if (f === undefined || f.held || f.leap)
+        return
+    f.hp -= 1
+    f.on = null
+    f.skip = ""
+    f.ladder = false
+    f.air = true
+    f.plan = []
+    f.brawl = true
+    f.face = dir < 0 ? 1 : -1
+    f.vx = (dir < 0 ? -1 : 1) * between(s, 5, 9)
+    f.vy = between(s, 7, 11)
+    f.you = Math.max(FOND, f.you - 0.01)
+    remember(s, f, "had a scuffle", "you")
+    emote(s, f, "bonk", 0.8)
+    say(s, f, "hit")
+    if (f.hp <= 0 && f.hp > -1)
+        tell(s, "You knocked " + nameOf(s, f.id) + " out in a play fight")
+    const pal = s.folk.find(o => o !== f && o.place === f.place && free(o) && Math.abs(o.x - f.x) < 8 && (f.bonds[o.id] || 0) >= 0.5)
+    if (pal !== undefined && rnd(s) < 0.4)
+        pal.plan = [{ do: "spar", left: 2.5 }, { do: "peace", left: 1.5 }]
+}
+
+export function pet(s, id) {
+    const f = s.folk.find(o => o.id === id)
+    if (f === undefined || f.held || f.air || f.leap || f.ladder)
+        return
+    f.you = Math.min(1, f.you + 0.05)
+    f.mood = Math.min(1, f.mood + 0.1)
+    f.needs.company = 1
+    remember(s, f, "was petted", "you")
+    emote(s, f, "heart", 3)
+    say(s, f, "pet")
+    f.plan = [{ do: "petted", left: 2 }]
+}
+
+export function feed(s, id) {
+    const f = s.folk.find(o => o.id === id)
+    if (f === undefined || f.held || f.air || f.leap || f.ladder)
+        return
+    f.you = Math.min(1, f.you + 0.05)
+    f.needs.food = 1
+    remember(s, f, "was fed", "you")
+    emote(s, f, "heart", 3)
+    say(s, f, "yum")
+    f.plan = [{ do: "treat", left: 2.5 }]
+}
+
+const DOING = { sleep: "having a nap", eat: "eating berries", wander: "out for a walk", sit: "taking a break", dance: "dancing", search: "looking for trinkets", build: "building", gather: "gathering materials", empty: "sorting their bag", propose: "planning something new", retire: "making room for something new", clear: "clearing old blocks", climb: "enjoying the view", prank: "up to something", chat: "chatting", tag: "playing tag", race: "racing", gift: "giving a present", travel: "travelling", visit: "visiting you", ride: "swinging from your pointer", bring: "bringing you something", perch: "sitting on a window", peek: "peeking into a window", knock: "knocking on a window", greet: "saying hello", stroll: "walking along a window", leave: "climbing down", supply: "bringing materials to a friend", steady: "holding the ladder", revenge: "getting even", chase: "running over the rooftops" }
 
 export function summary(s) {
     return {
-        folk: s.folk.map(f => ({ id: f.id, name: nameOf(s, f.id), screen: f.place, x: Math.round(f.x * 10) / 10, y: Math.round(f.y * 10) / 10, pose: f.pose, doing: DOING[f.goal] || "settling in", mood: Math.round(f.mood * 100) / 100, bag: f.bag, curio: f.curio, friends: Object.keys(f.bonds).filter(id => f.bonds[id] >= 0.5).map(id => nameOf(s, id)), rivals: Object.keys(f.bonds).filter(id => f.bonds[id] <= -0.3).map(id => nameOf(s, id)) })),
+        yours: s.yours || [],
+        folk: s.folk.map(f => ({ id: f.id, name: nameOf(s, f.id), screen: f.place, x: Math.round(f.x * 10) / 10, y: Math.round(f.y * 10) / 10, pose: f.pose, doing: DOING[f.goal] || "settling in", mood: Math.round(f.mood * 100) / 100, likesYou: Math.round(f.you * 100) / 100, on: f.on === null ? "" : f.on.edge, says: f.say, bag: f.bag, curio: f.curio, friends: Object.keys(f.bonds).filter(id => f.bonds[id] >= 0.5).map(id => nameOf(s, id)), rivals: Object.keys(f.bonds).filter(id => f.bonds[id] <= -0.3).map(id => nameOf(s, id)) })),
         places: s.order.map(name => ({ screen: name, blocks: Object.keys(s.places[name].blocks).length, projects: s.places[name].projects.map(j => ({ kind: j.kind, owner: nameOf(s, j.owner), state: j.state, left: j.state === "active" ? missing(s.places[name], j).length : 0 })) }))
     }
 }

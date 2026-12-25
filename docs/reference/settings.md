@@ -417,11 +417,12 @@ Explained in [plugins/companions](../plugins/companions.md).
 | `companions.pack` | `""` |  |
 | `companions.fps` | `30` |  |
 | `companions.rate` | `10` |  |
-| `companions.cell` | `24` |  |
-| `companions.layer` | `"desktop"` |  |
+| `companions.cell` | `30` |  |
+| `companions.layer` | `"above"` |  |
 | `companions.screens` | `[]` |  |
 | `companions.workspaces` | `[]` |  |
 | `companions.mouse` | `true` |  |
+| `companions.windows` | `true` |  |
 | `companions.mischief` | `true` |  |
 | `companions.away` | `true` |  |
 

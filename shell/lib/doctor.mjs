@@ -9,7 +9,7 @@ export const PART_PACKAGES = {
     diver: ["pipewire", "python", "libnotify"],
     fatest: [],
     temp: [],
-    companions: [],
+    companions: ["python"],
     rgb: ["python"],
     media: ["pulseaudio", "pipewire", "python"],
     notify: [],

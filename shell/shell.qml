@@ -1127,6 +1127,8 @@ ShellRoot {
                 default: "state",
                 open: () => root.need("companions").open(),
                 poke: id => Companions.poke(id || ""),
+                hit: id => Companions.hit(id || "", 1),
+                feed: id => Companions.feed(id || ""),
                 story: () => Companions.story(),
                 skip: minutes => Companions.skip(Number(minutes)),
                 reset: () => Companions.reset(),

@@ -35,4 +35,10 @@ Scope {
 
         delegate: CompanionsWindow {}
     }
+
+    Variants {
+        model: Companions.screens
+
+        delegate: CompanionsLand {}
+    }
 }

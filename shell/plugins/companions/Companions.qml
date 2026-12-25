@@ -34,6 +34,10 @@ Singleton {
     property int built: 0
     property string holding: ""
     property var pointer: null
+    property var layout: ({})
+    property var sizes: ({})
+    property real stillSince: Date.now()
+    property var feet: ({})
     property bool night: false
 
     signal advanced
@@ -46,6 +50,84 @@ Singleton {
         root.showing = next;
     }
 
+    function measure(screen: string, width: real, height: real, cell: real): void {
+        const next = Object.assign({}, root.sizes);
+        next[screen] = {
+            width: width,
+            height: height,
+            cell: cell
+        };
+        root.sizes = next;
+        root.arrange();
+    }
+
+    function arrange(): void {
+        const w = root.world;
+        if (w === null)
+            return;
+        const feet = {};
+        for (const name of Object.keys(root.sizes)) {
+            const z = root.sizes[name];
+            const l = root.layout[name];
+            const ground = z.height - (l === undefined ? 0 : l.bottom);
+            feet[name] = ground;
+            const list = l === undefined || !root.cfg.windows ? [] : l.windows.map(o => ({
+                        id: o.id,
+                        x0: o.x / z.cell,
+                        x1: (o.x + o.w) / z.cell,
+                        y0: (ground - o.y - o.h) / z.cell,
+                        y1: (ground - o.y) / z.cell
+                    }));
+            C.setWindows(w, name, list, ground / z.cell);
+        }
+        if (JSON.stringify(feet) !== JSON.stringify(root.feet))
+            root.feet = feet;
+    }
+
+    function hear(line: string): void {
+        let v;
+        try {
+            v = JSON.parse(line);
+        } catch (e) {
+            return;
+        }
+        if (JSON.stringify(v.screens) !== JSON.stringify(root.layout)) {
+            root.layout = v.screens;
+            root.arrange();
+        }
+        if (!root.cfg.mouse || v.pointer === null)
+            return;
+        const now = Date.now();
+        for (const name of Object.keys(v.screens)) {
+            const m = v.screens[name];
+            const z = root.sizes[name];
+            const x = v.pointer[0] - m.x;
+            const y = v.pointer[1] - m.y;
+            if (z === undefined || x < 0 || y < 0 || x >= m.w || y >= m.h)
+                continue;
+            const was = root.pointer;
+            const at = {
+                place: name,
+                x: x / z.cell,
+                y: ((root.feet[name] || z.height) - y) / z.cell,
+                speed: 0,
+                back: false,
+                t: now
+            };
+            if (was !== null && was.place === name) {
+                const far = Math.hypot(at.x - was.x, at.y - was.y);
+                at.speed = far / Math.max(0.05, (now - was.t) / 1000);
+                if (far > 0.05) {
+                    at.back = now - root.stillSince > 600000;
+                    root.stillSince = now;
+                }
+            }
+            root.pointer = at;
+            return;
+        }
+        root.pointer = null;
+    }
+
     function start(text: string): void {
         if (root.world !== null || root.places.length === 0)
             return;
@@ -56,6 +138,7 @@ Singleton {
             root.debt = Math.round(Math.max(0, Math.min(7200, gone)) * 5);
         }
         root.last = Date.now();
+        root.arrange();
         root.refresh();
     }
 
@@ -77,6 +160,8 @@ Singleton {
             pointer: root.pointer,
             mischief: root.cfg.mischief
         });
+        if (root.pointer !== null)
+            root.pointer.back = false;
     }
 
     function tick(): void {
@@ -137,6 +222,22 @@ Singleton {
         C.poke(root.world, id);
     }
 
+    function hit(id: string, dir: real): void {
+        if (root.world === null || !root.world.folk.some(f => f.id === id))
+            throw new Error("nobody called " + id + " lives here; see sylvaris companions state");
+        C.hit(root.world, id, dir);
+    }
+
+    function pet(id: string): void {
+        C.pet(root.world, id);
+    }
+
+    function feed(id: string): void {
+        if (root.world === null || !root.world.folk.some(f => f.id === id))
+            throw new Error("nobody called " + id + " lives here; see sylvaris companions state");
+        C.feed(root.world, id);
+    }
+
     function story(): string {
         if (root.world === null)
             return "";
@@ -152,6 +253,7 @@ Singleton {
     function reset(): void {
         root.debt = 0;
         root.world = C.createWorld(Date.now() % 2147483647, root.places, root.cast);
+        root.arrange();
         root.refresh();
         root.save();
     }
@@ -211,19 +313,27 @@ Singleton {
         }
     }
 
-    Timer {
-        interval: 3000
-        running: root.enabled && root.visible && root.cfg.mouse && !Demo.enabled && Compositor.can("pointer")
-        repeat: true
-        onTriggered: Compositor.pointer(at => {
-            root.pointer = at === null || at.y < at.screen.height - C.ROWS * root.cfg.cell * 1.5 ? null : {
-                place: at.screen.name,
-                x: at.x / root.cfg.cell
-            };
-        })
+    Process {
+        id: eyes
+        running: root.enabled && root.world !== null && root.visible && (root.cfg.mouse || root.cfg.windows)
+        command: ["python3", "-I", Stack.shellDir + "/helpers/windows.py"]
+        stdout: SplitParser {
+            onRead: line => root.hear(line)
+        }
         onRunningChanged: {
-            if (!running)
+            if (!running) {
                 root.pointer = null;
+                root.layout = {};
+                root.arrange();
+            }
+        }
+    }
+
+    Connections {
+        target: Settings
+
+        function onValuesChanged() {
+            root.arrange();
         }
     }
 

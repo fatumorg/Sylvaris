@@ -1,5 +1,6 @@
 sleep 1.5
 check ! sylvaris companions state
+check swaymsg -t get_workspaces | jq -c ".[0].rect" > $OUT/before
 syl plugins enable companions
 sleep 3
 shot companions-start
@@ -13,6 +14,14 @@ check sylvaris companions story | grep -q finished
 check sylvaris companions poke bramble
 sleep 0.4
 shot companions-poke
+syl notes open
+sleep 2
+check swaymsg -t get_workspaces | jq -c ".[0].rect" | cmp - $OUT/before
+check sylvaris companions hit odo
+sleep 0.3
+shot companions-hit
+check sylvaris companions feed odo
+syl notes close
 syl settings open companions
 sleep 2
 shot companions-settings

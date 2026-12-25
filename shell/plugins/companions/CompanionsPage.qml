@@ -15,6 +15,10 @@ Column {
         Companions.stamp;
         return Companions.world === null ? [] : C.summary(Companions.world).folk;
     }
+    readonly property var yours: {
+        Companions.stamp;
+        return Companions.world === null ? [] : C.summary(Companions.world).yours;
+    }
     readonly property string story: {
         Companions.stamp;
         return Companions.story();
@@ -41,7 +45,7 @@ Column {
         SettingRow {
             title: "Where they live"
             key: "companions.layer"
-            subtitle: page.cfg.layer === "above" ? "In front of your windows" : "On the desktop, behind your windows"
+            subtitle: page.cfg.layer === "above" ? "In front of your windows; what they build stays behind" : "On the desktop, behind your windows"
 
             Segmented {
                 width: 260
@@ -77,11 +81,22 @@ Column {
         SettingRow {
             title: "React to the mouse"
             key: "companions.mouse"
-            subtitle: "Click to greet, drag to pick up and throw"
+            subtitle: "Click to greet, stroke to pet, double-click to feed, right-click for a play fight, drag to pick up"
 
             Toggle {
                 checked: page.cfg.mouse
                 onToggled: v => Settings.set("companions.mouse", v)
+            }
+        }
+
+        SettingRow {
+            title: "Climb on windows"
+            key: "companions.windows"
+            subtitle: "They sit on your windows and stay where you put them; Hyprland and sway"
+
+            Toggle {
+                checked: page.cfg.windows
+                onToggled: v => Settings.set("companions.windows", v)
             }
         }
 
@@ -199,6 +214,21 @@ Column {
                 subtitle: row.f.doing + " · " + (row.f.mood > 0.7 ? "happy" : row.f.mood > 0.4 ? "fine" : "gloomy") + (row.f.curio !== "" ? " · carrying " + row.f.curio : "") + (row.f.friends.length > 0 ? " · friends with " + row.f.friends.join(", ") : "")
                 last: row.index === page.folk.length - 1
             }
+        }
+    }
+
+    Card {
+        visible: page.yours.length > 0
+        title: "What they have brought you"
+
+        Text {
+            width: parent.width
+            textFormat: Text.PlainText
+            wrapMode: Text.Wrap
+            text: page.yours.join(", ")
+            color: Theme.textDim
+            font.family: Tokens.fontUi
+            font.pixelSize: Tokens.smallSize
         }
     }
 
