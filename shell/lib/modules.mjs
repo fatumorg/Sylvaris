@@ -13,6 +13,7 @@ export const MODULES = {
     diver: { label: "Diver", section: "diver", glyph: "planner" },
     fatest: { label: "FaTest", section: "fatest", glyph: "speed" },
     temp: { label: "SylTemp", section: "temp", glyph: "thermometer" },
+    companions: { label: "Companions", section: "companions", glyph: "paw" },
     rgb: { label: "Lighting", section: "rgb", glyph: "rgb" },
     switcher: { label: "Window switcher", section: "switcher", glyph: "switcher" },
     lock: { label: "Lock screen", section: "lock", glyph: "lock" },
@@ -35,7 +36,7 @@ export const MODULES = {
 
 export const PRODUCT = {
     bar: "SylBar", deck: "SylDeck", center: "SylCenter", theme: "SylTheme", clock: "SylClock", notify: "SylNotify",
-    pad: "SylPad", media: "SylMedia", settings: "SylSettings", power: "SylPower", paper: "SylPaper", diver: "SylDiver", fatest: "FaTest", rgb: "SylRGB", temp: "SylTemp",
+    pad: "SylPad", media: "SylMedia", settings: "SylSettings", power: "SylPower", paper: "SylPaper", diver: "SylDiver", fatest: "FaTest", rgb: "SylRGB", temp: "SylTemp", companions: "Desktop Companions",
     switcher: "SylSwitch", lock: "SylLock", polkit: "SylPolkit", clip: "SylClip", emoji: "SylEmoji", island: "SylIsland", capture: "SylCapture", viewer: "SylViewer", files: "SylFiles", archive: "SylArchive", notes: "SylNotes", top: "SylTop", access: "SylAccessibility", keyboard: "SylKeyboard", plugins: "SylPlugins", sync: "SylSync", widgets: "SylWidget"
 }
 

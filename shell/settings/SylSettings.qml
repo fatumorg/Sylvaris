@@ -1026,6 +1026,7 @@ Scope {
                                     fatest: fatestPage,
                                     rgb: rgbPage,
                                     temp: tempPage,
+                                    companions: companionsPage,
                                     switcher: switcherPage,
                                     lock: lockPage,
                                     polkit: polkitPage,
@@ -1371,6 +1372,16 @@ Scope {
 
         Loader {
             Component.onCompleted: setSource("../plugins/temp/TempPage.qml", {
+                host: root
+            })
+        }
+    }
+
+    Component {
+        id: companionsPage
+
+        Loader {
+            Component.onCompleted: setSource("../plugins/companions/CompanionsPage.qml", {
                 host: root
             })
         }

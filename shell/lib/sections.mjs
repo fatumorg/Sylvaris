@@ -34,6 +34,7 @@ export const SECTIONS = [
     { key: "diver", label: "Diver", glyph: GLYPHS.planner, plugin: "diver" },
     { key: "fatest", label: "FaTest", glyph: GLYPHS.speed, plugin: "fatest" },
     { key: "temp", label: "SylTemp", glyph: GLYPHS.thermometer, plugin: "temp" },
+    { key: "companions", label: "Companions", glyph: GLYPHS.paw, plugin: "companions" },
     { key: "lock", label: "Lock", glyph: GLYPHS.lock },
     { key: "polkit", label: "Authentication", glyph: GLYPHS.shield },
     { key: "keybinds", label: "Key bindings", glyph: GLYPHS.keyboard },
@@ -50,7 +51,7 @@ export const HUBS = [
     { key: "system", label: "System", icon: GLYPHS.settings, tabs: ["general", "displays", "sound", "power", "access", "keyboard"] },
     { key: "shortcuts", label: "Shortcuts", icon: GLYPHS.keyboard, tabs: ["keybinds", "commands"] },
     { key: "security", label: "Security", icon: GLYPHS.shield, tabs: ["lock", "polkit"] },
-    { key: "plugins", label: "Plugins", icon: GLYPHS.puzzle, tabs: ["plugins", "diver", "fatest", "rgb", "temp"] },
+    { key: "plugins", label: "Plugins", icon: GLYPHS.puzzle, tabs: ["plugins", "diver", "fatest", "rgb", "temp", "companions"] },
     { key: "about", label: "About", icon: GLYPHS.info, tabs: ["about"] }
 ]
 

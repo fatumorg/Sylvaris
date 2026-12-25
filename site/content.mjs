@@ -22,7 +22,7 @@ export const NAV = [
     },
     {
         title: "Plugins",
-        items: [["plugins/README.md", "SylPlugins"], ["plugins/diver.md", "Diver"], ["plugins/airpods.md", "AirPods"], ["plugins/fatest.md", "FaTest"], ["plugins/awake.md", "Keep Awake"], ["plugins/rgb.md", "SylRGB"], ["plugins/temp.md", "SylTemp"]]
+        items: [["plugins/README.md", "SylPlugins"], ["plugins/diver.md", "Diver"], ["plugins/airpods.md", "AirPods"], ["plugins/fatest.md", "FaTest"], ["plugins/awake.md", "Keep Awake"], ["plugins/rgb.md", "SylRGB"], ["plugins/temp.md", "SylTemp"], ["plugins/companions.md", "Desktop Companions"]]
     },
     {
         title: "Reference",
@@ -58,7 +58,7 @@ export const PARTS = [
     { id: "keyboard", name: "SylKeyboard", group: "system", page: "parts/keyboard.md", text: "An on-screen keyboard you can use with a mouse, a gamepad or a TV remote, for a computer on the couch." },
     { id: "lock", name: "SylLock", group: "system", page: "parts/lock.md", text: "A lock screen in its own process, so a crash elsewhere can never leave your session open, with the clock faces of the widgets." },
     { id: "greet", name: "SylGreet", group: "system", page: "parts/greet.md", text: "A login screen for greetd that always looks like your desktop." },
-    { id: "plugins", name: "SylPlugins", group: "system", page: "plugins/README.md", text: "Your own widgets, panels and helpers, plus Diver, AirPods, FaTest, Keep Awake, SylRGB and SylTemp built in." }
+    { id: "plugins", name: "SylPlugins", group: "system", page: "plugins/README.md", text: "Your own widgets, panels and helpers, plus Diver, AirPods, FaTest, Keep Awake, SylRGB, SylTemp and Desktop Companions built in." }
 ]
 
 export const LEGAL = [

@@ -327,6 +327,19 @@
     "cooldown": 300,
     "pinned": []
   },
+  "companions": {
+    "count": 5,
+    "pack": "",
+    "fps": 30,
+    "rate": 10,
+    "cell": 24,
+    "layer": "desktop",
+    "screens": [],
+    "workspaces": [],
+    "mouse": true,
+    "mischief": true,
+    "away": true
+  },
   "placement": {
     "media": "auto",
     "clip": "top-center",

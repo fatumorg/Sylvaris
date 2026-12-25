@@ -1,0 +1,1083 @@
+export const VERSION = 1
+export const MATERIALS = ["reed", "clay", "slate", "glim"]
+export const NODE_KINDS = MATERIALS.concat("berry")
+export const HEADS = ["sprout", "bell", "acorn", "lantern", "tufts", "moth"]
+export const TRAITS = ["diligent", "playful", "curious", "social", "mischief", "grumpy"]
+export const CURIOS = ["a brass button", "a striped feather", "a bent key", "a glass marble", "a tiny bell", "a smooth pebble"]
+export const LAYERS = ["desktop", "above"]
+export const ROWS = 12
+export const DEFAULT_COMPANIONS = { count: 5, pack: "", fps: 30, rate: 10, cell: 24, layer: "desktop", screens: [], workspaces: [], mouse: true, mischief: true, away: true }
+
+const SPEED = 2.1
+const GRAVITY = 26
+const BAG = 6
+const LOG = 80
+const MEMORY = 12
+const PROJECTS = 6
+const WORK = ["build", "gather", "clear", "propose", "retire", "empty"]
+
+export const CAST = [
+    { id: "bramble", name: "Bramble", head: "sprout", body: "#2f8f83", trim: "#d9e7a6", likes: "reed", traits: { diligent: 0.9, playful: 0.4, curious: 0.5, social: 0.6, mischief: 0.1, grumpy: 0.2 } },
+    { id: "pim", name: "Pim", head: "acorn", body: "#d9748f", trim: "#6b4636", likes: "clay", traits: { diligent: 0.35, playful: 0.95, curious: 0.6, social: 0.8, mischief: 0.85, grumpy: 0.1 } },
+    { id: "odo", name: "Odo", head: "bell", body: "#8a5a44", trim: "#e3c08a", likes: "slate", traits: { diligent: 0.85, playful: 0.2, curious: 0.2, social: 0.35, mischief: 0.05, grumpy: 0.8 } },
+    { id: "wick", name: "Wick", head: "lantern", body: "#b9a27a", trim: "#ffe7a8", likes: "glim", traits: { diligent: 0.5, playful: 0.5, curious: 0.95, social: 0.5, mischief: 0.3, grumpy: 0.2 } },
+    { id: "sorrel", name: "Sorrel", head: "tufts", body: "#66788c", trim: "#f2b8a0", likes: "reed", traits: { diligent: 0.65, playful: 0.6, curious: 0.4, social: 0.9, mischief: 0.4, grumpy: 0.3 } },
+    { id: "moth", name: "Moth", head: "moth", body: "#4c4a57", trim: "#efe6d2", likes: "glim", traits: { diligent: 0.4, playful: 0.45, curious: 0.8, social: 0.2, mischief: 0.55, grumpy: 0.45 } }
+]
+
+function isObject(v) {
+    return v !== null && typeof v === "object" && !Array.isArray(v)
+}
+
+function has(o, k) {
+    return Object.prototype.hasOwnProperty.call(o, k)
+}
+
+function clamp(v, lo, hi) {
+    return Math.max(lo, Math.min(hi, v))
+}
+
+function num(v, lo, hi, fallback) {
+    return typeof v === "number" && Number.isFinite(v) ? clamp(v, lo, hi) : fallback
+}
+
+function names(v) {
+    return Array.isArray(v) ? v.filter(s => typeof s === "string" && s !== "" && s.length <= 80).slice(0, 32) : []
+}
+
+export function validateCompanions(raw) {
+    const r = isObject(raw) ? raw : {}
+    const d = DEFAULT_COMPANIONS
+    return {
+        count: Math.round(num(r.count, 1, 8, d.count)),
+        pack: typeof r.pack === "string" && /^[a-z0-9][a-z0-9-]{0,39}$/.test(r.pack) ? r.pack : d.pack,
+        fps: Math.round(num(r.fps, 5, 60, d.fps)),
+        rate: Math.round(num(r.rate, 4, 20, d.rate)),
+        cell: Math.round(num(r.cell, 14, 48, d.cell)),
+        layer: LAYERS.includes(r.layer) ? r.layer : d.layer,
+        screens: names(r.screens),
+        workspaces: names(r.workspaces),
+        mouse: r.mouse !== false,
+        mischief: r.mischief !== false,
+        away: r.away !== false
+    }
+}
+
+function colour(v, fallback) {
+    return typeof v === "string" && /^#[0-9a-fA-F]{6}$/.test(v) ? v : fallback
+}
+
+function sheet(raw) {
+    if (!isObject(raw) || typeof raw.file !== "string" || !/^[A-Za-z0-9_-]{1,60}\.(png|webp)$/.test(raw.file) || !isObject(raw.poses))
+        return null
+    const poses = {}
+    for (const key of Object.keys(raw.poses).slice(0, 32)) {
+        const p = raw.poses[key]
+        if (/^[a-z]{1,20}$/.test(key) && isObject(p))
+            poses[key] = { row: Math.round(num(p.row, 0, 63, 0)), frames: Math.round(num(p.frames, 1, 64, 1)), fps: num(p.fps, 1, 30, 8) }
+    }
+    if (!has(poses, "stand"))
+        return null
+    return { file: raw.file, width: Math.round(num(raw.width, 8, 512, 64)), height: Math.round(num(raw.height, 8, 512, 64)), poses: poses }
+}
+
+export function readPack(text) {
+    let v
+    try {
+        v = JSON.parse(String(text))
+    } catch (e) {
+        return { ok: false, error: "pack.json is not valid JSON", name: "", folk: [] }
+    }
+    if (!isObject(v) || !Array.isArray(v.folk))
+        return { ok: false, error: "pack.json needs a folk list", name: "", folk: [] }
+    const folk = []
+    for (const f of v.folk.slice(0, 8)) {
+        if (!isObject(f) || typeof f.id !== "string" || !/^[a-z0-9][a-z0-9-]{0,39}$/.test(f.id) || folk.some(o => o.id === f.id))
+            continue
+        const traits = {}
+        for (const t of TRAITS)
+            traits[t] = num(isObject(f.traits) ? f.traits[t] : undefined, 0, 1, 0.5)
+        folk.push({
+            id: f.id,
+            name: typeof f.name === "string" && f.name.trim() !== "" ? f.name.trim().slice(0, 40) : f.id,
+            head: HEADS.includes(f.head) ? f.head : HEADS[0],
+            body: colour(f.body, "#66788c"),
+            trim: colour(f.trim, "#efe6d2"),
+            likes: MATERIALS.includes(f.likes) ? f.likes : "reed",
+            traits: traits,
+            sheet: sheet(f.sheet)
+        })
+    }
+    if (folk.length === 0)
+        return { ok: false, error: "pack.json has no usable folk", name: "", folk: [] }
+    return { ok: true, error: "", name: typeof v.name === "string" ? v.name.slice(0, 60) : "", folk: folk }
+}
+
+export function rnd(s) {
+    s.seed = (s.seed + 0x6D2B79F5) | 0
+    let t = Math.imul(s.seed ^ (s.seed >>> 15), 1 | s.seed)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+}
+
+function pick(s, list) {
+    return list[Math.floor(rnd(s) * list.length)]
+}
+
+function between(s, lo, hi) {
+    return lo + rnd(s) * (hi - lo)
+}
+
+export const PLANS = {
+    hut: s => {
+        const w = 5 + Math.floor(rnd(s) * 3)
+        const wall = pick(s, ["clay", "reed", "slate"])
+        const door = 1 + Math.floor(rnd(s) * (w - 2))
+        const cells = []
+        for (let y = 0; y < 3; y++)
+            for (let x = 0; x < w; x++)
+                if (!(x === door && y < 2))
+                    cells.push({ x: x, y: y, m: y === 1 && x !== 0 && x !== w - 1 && Math.abs(x - door) === 2 ? "glim" : wall })
+        for (let y = 3, inset = 0; w - inset * 2 > 0; y++, inset++)
+            for (let x = inset; x < w - inset; x++)
+                cells.push({ x: x, y: y, m: wall === "reed" ? "clay" : "reed" })
+        return cells
+    },
+    tower: s => {
+        const h = 6 + Math.floor(rnd(s) * 3)
+        const cells = []
+        for (let y = 0; y < h; y++)
+            for (let x = 1; x < 4; x++)
+                cells.push({ x: x, y: y, m: x === 2 && y % 3 === 1 ? "glim" : "slate" })
+        for (let x = 0; x < 5; x++)
+            cells.push({ x: x, y: h, m: "clay" })
+        for (const x of [0, 2, 4])
+            cells.push({ x: x, y: h + 1, m: "clay" })
+        return cells
+    },
+    arch: s => {
+        const w = 7 + Math.floor(rnd(s) * 4)
+        const cells = []
+        for (let y = 0; y < 3; y++)
+            for (const x of [0, 1, w - 2, w - 1])
+                cells.push({ x: x, y: y, m: "slate" })
+        for (let x = 0; x < w; x++)
+            cells.push({ x: x, y: 3, m: "reed" })
+        for (const x of [0, w - 1])
+            cells.push({ x: x, y: 4, m: "glim" })
+        return cells
+    },
+    steps: s => {
+        const h = 3 + Math.floor(rnd(s) * 3)
+        const flip = rnd(s) < 0.5
+        const cells = []
+        for (let y = 0; y < h; y++)
+            for (let x = y; x < h; x++)
+                cells.push({ x: flip ? h - 1 - x : x, y: y, m: "clay" })
+        return cells
+    },
+    hall: s => {
+        const wall = pick(s, ["clay", "slate"])
+        const cells = []
+        for (let y = 0; y < 4; y++)
+            for (let x = 0; x < 11; x++)
+                if (!(x === 5 && y < 2))
+                    cells.push({ x: x, y: y, m: y === 1 && (x === 2 || x === 8) ? "glim" : wall })
+        for (let x = 0; x < 11; x++)
+            cells.push({ x: x, y: 4, m: "reed" })
+        for (let y = 5; y < 7; y++)
+            for (let x = 4; x < 7; x++)
+                cells.push({ x: x, y: y, m: wall })
+        for (let x = 3; x < 8; x++)
+            cells.push({ x: x, y: 7, m: "reed" })
+        cells.push({ x: 5, y: 8, m: "glim" })
+        return cells
+    },
+    lamp: () => [{ x: 0, y: 0, m: "slate" }, { x: 0, y: 1, m: "reed" }, { x: 0, y: 2, m: "reed" }, { x: 0, y: 3, m: "glim" }]
+}
+
+const key = (x, y) => x + "," + y
+
+function makePlace(s, cols) {
+    const place = { cols: cols, blocks: {}, nodes: [], projects: [] }
+    const total = clamp(Math.round(cols / 12), 5, 15)
+    const kinds = []
+    for (let i = 0; i < total; i++)
+        kinds.push(NODE_KINDS[i % NODE_KINDS.length])
+    for (let i = kinds.length - 1; i > 0; i--) {
+        const j = Math.floor(rnd(s) * (i + 1))
+        const held = kinds[i]
+        kinds[i] = kinds[j]
+        kinds[j] = held
+    }
+    for (let i = 0; i < total; i++)
+        place.nodes.push({ kind: kinds[i], x: clamp(Math.floor((i + 0.2 + rnd(s) * 0.3) * cols / total), 0, cols - 1), left: 5, grow: 0 })
+    return place
+}
+
+function makeFolk(s, c, name) {
+    return {
+        id: c.id, place: name, x: between(s, 2, s.places[name].cols - 2), y: 0, vx: 0, vy: 0, face: rnd(s) < 0.5 ? -1 : 1,
+        pose: "stand", since: s.t, held: false, leap: false, air: false, ladder: false, bag: {}, curio: "", mood: 0.6,
+        needs: { energy: between(s, 0.6, 1), food: between(s, 0.6, 1), fun: between(s, 0.3, 0.9), company: between(s, 0.3, 0.9) },
+        goal: "", toil: 0, recent: [], plan: [], memory: [], bonds: {}, emote: "", emoteUntil: 0, seen: 0
+    }
+}
+
+export function createWorld(seed, places, cast) {
+    const s = { version: VERSION, seed: seed | 0, t: 0, next: 1, places: {}, folk: [], log: [] }
+    return fit(s, places, cast)
+}
+
+export function fit(s, places, cast) {
+    for (const p of places) {
+        const cols = clamp(Math.floor(p.cols), 20, 400)
+        if (!has(s.places, p.name) || s.places[p.name].cols !== cols)
+            s.places[p.name] = makePlace(s, cols)
+    }
+    s.order = places.map(p => p.name)
+    if (s.order.length === 0)
+        return s
+    s.folk = s.folk.filter(f => cast.some(c => c.id === f.id))
+    for (const c of cast)
+        if (!s.folk.some(f => f.id === c.id))
+            s.folk.push(makeFolk(s, c, s.order[s.folk.length % s.order.length]))
+    for (const f of s.folk) {
+        if (!s.order.includes(f.place)) {
+            f.place = s.order[0]
+            f.leap = false
+            f.y = 0
+            f.ladder = false
+            f.plan = []
+        }
+        f.x = clamp(f.x, 0.5, s.places[f.place].cols - 0.5)
+    }
+    s.cast = cast
+    return s
+}
+
+export function save(s) {
+    const out = Object.assign({}, s)
+    delete out.cast
+    delete out.order
+    delete out.falls
+    return JSON.stringify(out)
+}
+
+export function load(text) {
+    let v
+    try {
+        v = JSON.parse(String(text))
+    } catch (e) {
+        return null
+    }
+    if (!isObject(v) || v.version !== VERSION || !Number.isInteger(v.seed) || !isObject(v.places) || !Array.isArray(v.folk) || !Array.isArray(v.log))
+        return null
+    const s = { version: VERSION, seed: v.seed, t: num(v.t, 0, 1e12, 0), next: Math.round(num(v.next, 1, 1e9, 1)), places: {}, folk: [], log: [] }
+    for (const name of Object.keys(v.places).slice(0, 16)) {
+        const p = v.places[name]
+        if (!isObject(p) || !isObject(p.blocks) || !Array.isArray(p.nodes) || !Array.isArray(p.projects))
+            continue
+        const cols = Math.round(num(p.cols, 20, 400, 80))
+        const inside = c => isObject(c) && Number.isInteger(c.x) && Number.isInteger(c.y) && c.x >= 0 && c.x < cols && c.y >= 0 && c.y < ROWS
+        const place = { cols: cols, blocks: {}, nodes: [], projects: [] }
+        for (const k of Object.keys(p.blocks).slice(0, cols * ROWS)) {
+            const at = /^(\d{1,3}),(\d{1,2})$/.exec(k)
+            if (at !== null && Number(at[1]) < cols && Number(at[2]) < ROWS && MATERIALS.includes(p.blocks[k]))
+                place.blocks[k] = p.blocks[k]
+        }
+        place.nodes = p.nodes.filter(n => isObject(n) && NODE_KINDS.includes(n.kind) && Number.isInteger(n.x) && n.x >= 0 && n.x < cols).slice(0, 20).map(n => ({ kind: n.kind, x: n.x, left: Math.round(num(n.left, 0, 5, 5)), grow: num(n.grow, 0, 1e4, 0) }))
+        place.projects = p.projects.filter(j => isObject(j) && typeof j.kind === "string" && has(PLANS, j.kind) && Array.isArray(j.cells) && j.cells.length > 0 && j.cells.every(c => inside(c) && MATERIALS.includes(c.m))).slice(0, PROJECTS).map(j => ({
+            id: Math.round(num(j.id, 0, 1e9, 0)), kind: j.kind, x: Math.round(num(j.x, 0, cols - 1, 0)), w: Math.round(num(j.w, 1, 30, 1)), cells: j.cells.slice(0, 80).map(c => ({ x: c.x, y: c.y, m: c.m })),
+            owner: String(j.owner), state: ["active", "done", "clearing"].includes(j.state) ? j.state : "active", finished: j.finished === true, born: num(j.born, 0, 1e12, 0), hands: names(j.hands)
+        }))
+        s.places[name] = place
+    }
+    for (const f of v.folk.slice(0, 16)) {
+        if (!isObject(f) || typeof f.id !== "string" || !has(s.places, f.place) || s.folk.some(o => o.id === f.id))
+            continue
+        const clean = makeFolk(s, f, f.place)
+        const n = isObject(f.needs) ? f.needs : {}
+        clean.x = num(f.x, 0.5, s.places[f.place].cols - 0.5, clean.x)
+        clean.y = num(f.y, 0, ROWS, 0)
+        for (const k of Object.keys(clean.needs))
+            clean.needs[k] = num(n[k], 0, 1, 0.6)
+        clean.mood = num(f.mood, 0, 1, 0.6)
+        for (const m of MATERIALS)
+            if (isObject(f.bag) && Number.isInteger(f.bag[m]) && f.bag[m] > 0)
+                clean.bag[m] = Math.min(BAG, f.bag[m])
+        clean.curio = CURIOS.includes(f.curio) ? f.curio : ""
+        if (isObject(f.bonds))
+            for (const k of Object.keys(f.bonds).slice(0, 32))
+                clean.bonds[k] = num(f.bonds[k], -1, 1, 0)
+        if (Array.isArray(f.memory))
+            clean.memory = f.memory.filter(m => isObject(m) && typeof m.what === "string").slice(-MEMORY).map(m => ({ t: num(m.t, 0, 1e12, 0), what: m.what.slice(0, 40), who: String(m.who || "").slice(0, 40) }))
+        s.folk.push(clean)
+    }
+    s.log = v.log.filter(l => isObject(l) && typeof l.text === "string").slice(-LOG).map(l => ({ t: num(l.t, 0, 1e12, 0), at: num(l.at, 0, 1e14, 0), text: l.text.slice(0, 200) }))
+    return s
+}
+
+const KIND_NAMES = { hut: "a hut", tower: "a watchtower", arch: "a bridge", steps: "a staircase", lamp: "a lamp post", hall: "a great hall" }
+
+const castOf = (s, id) => s.cast.find(c => c.id === id)
+const nameOf = (s, id) => {
+    const c = castOf(s, id)
+    return c === undefined ? "someone who moved away" : c.name
+}
+
+function tell(s, text) {
+    s.log.push({ t: s.t, at: s.now || 0, text: text })
+    if (s.log.length > LOG)
+        s.log.shift()
+}
+
+function remember(s, f, what, who) {
+    f.memory.push({ t: s.t, what: what, who: who || "" })
+    if (f.memory.length > MEMORY)
+        f.memory.shift()
+}
+
+function bond(f, id, by) {
+    f.bonds[id] = clamp((f.bonds[id] || 0) + by, -1, 1)
+}
+
+function emote(s, f, what, secs) {
+    f.emote = what
+    f.emoteUntil = s.t + (secs || 2.5)
+}
+
+function setPose(s, f, pose) {
+    if (f.pose !== pose) {
+        f.pose = pose
+        f.since = s.t
+    }
+}
+
+const carried = f => MATERIALS.reduce((n, m) => n + (f.bag[m] || 0), 0)
+const dozing = f => f.plan.length > 0 && f.plan[0].do === "sleep"
+const free = f => !f.held && !f.air && !f.leap && !dozing(f) && !f.ladder && f.y === 0
+
+export function missing(place, j) {
+    return j.cells.filter(c => place.blocks[key(c.x, c.y)] === undefined)
+}
+
+function floorAt(place, x, y) {
+    const col = Math.floor(x)
+    for (let r = Math.min(ROWS, Math.ceil(y - 0.001)); r > 0; r--)
+        if (place.blocks[key(col, r - 1)] !== undefined && r <= y + 0.001)
+            return r
+    return 0
+}
+
+function site(s, place, w) {
+    const spots = []
+    for (let x = 2; x + w < place.cols - 2; x++) {
+        const hit = place.nodes.some(n => n.x >= x - 1 && n.x <= x + w) || place.projects.some(j => x < j.x + j.w + 1 && x + w + 1 > j.x)
+        if (!hit)
+            spots.push(x)
+    }
+    return spots.length === 0 ? -1 : pick(s, spots)
+}
+
+export function propose(s, f, kind) {
+    const place = s.places[f.place]
+    const cells = PLANS[kind](s)
+    const w = 1 + cells.reduce((m, c) => Math.max(m, c.x), 0)
+    const x = place.projects.length >= PROJECTS ? -1 : site(s, place, w)
+    if (x < 0)
+        return null
+    const j = { id: s.next++, kind: kind, x: x, w: w, cells: cells.map(c => ({ x: c.x + x, y: c.y, m: c.m })), owner: f.id, state: "active", finished: false, born: s.t, hands: [] }
+    place.projects.push(j)
+    tell(s, nameOf(s, f.id) + " started " + KIND_NAMES[kind])
+    remember(s, f, "started " + kind)
+    emote(s, f, "idea")
+    return j
+}
+
+function claimed(s, f, c) {
+    return s.folk.some(o => o !== f && o.place === f.place && o.plan.some(p => (p.do === "lay" || p.do === "lift") && p.x === c.x && p.y === c.y))
+}
+
+function rests(place, c, extra) {
+    const at = (x, y) => place.blocks[key(x, y)] !== undefined || extra[key(x, y)] === true
+    return c.y === 0 || at(c.x, c.y - 1) || at(c.x - 1, c.y) || at(c.x + 1, c.y)
+}
+
+function buildPlan(s, f, j) {
+    const place = s.places[f.place]
+    const plan = []
+    const bag = Object.assign({}, f.bag)
+    let count = 0
+    const gaps = missing(place, j).filter(c => !claimed(s, f, c))
+    const soon = {}
+    for (const c of gaps) {
+        if (!rests(place, c, soon) || count >= BAG || !(bag[c.m] > 0))
+            continue
+        bag[c.m]--
+        soon[key(c.x, c.y)] = true
+        count++
+        plan.push({ do: "go", x: c.x + 0.5 }, { do: "climb", y: Math.max(0, c.y - 1) }, { do: "lay", x: c.x, y: c.y, m: c.m, job: j.id, left: 0.9 }, { do: "climb", y: 0 })
+    }
+    return plan
+}
+
+function wantedMaterial(s, f, j) {
+    const place = s.places[f.place]
+    const need = {}
+    const gaps = missing(place, j)
+    const ready = gaps.filter(c => rests(place, c, {}))
+    for (const c of ready.some(c => !(f.bag[c.m] > 0)) ? ready : gaps)
+        need[c.m] = (need[c.m] || 0) + 1
+    const open = Object.keys(need).filter(m => need[m] > (f.bag[m] || 0) && place.nodes.some(n => n.kind === m && n.left > 0))
+    if (open.length === 0)
+        return ""
+    const likes = castOf(s, f.id).likes
+    return open.includes(likes) ? likes : open[0]
+}
+
+function nearestNode(place, f, kind) {
+    return place.nodes.filter(n => n.kind === kind && n.left > 0).sort((a, b) => Math.abs(a.x - f.x) - Math.abs(b.x - f.x))[0]
+}
+
+function gatherPlan(s, f, material) {
+    const n = nearestNode(s.places[f.place], f, material)
+    if (n === undefined)
+        return []
+    const plan = [{ do: "go", x: n.x + 0.5 }]
+    for (let i = Math.min(n.left, BAG - carried(f)); i > 0; i--)
+        plan.push({ do: "gather", x: n.x, left: 1.3 })
+    return plan
+}
+
+function others(s, f) {
+    return s.folk.filter(o => o !== f && o.place === f.place && free(o))
+}
+
+function roof(place, j) {
+    const tops = []
+    for (let x = j.x; x < j.x + j.w; x++) {
+        let y = 0
+        for (let r = 0; r < ROWS; r++)
+            if (place.blocks[key(x, r)] !== undefined)
+                y = r + 1
+        if (y > 0)
+            tops.push({ do: "jump", x: x + 0.5, y: y })
+    }
+    return tops
+}
+
+function helped(s, f) {
+    return s.folk.some(o => o !== f && o.place === f.place && o.plan.length > 0 && o.plan[0].do === "steady" && o.plan[0].who === f.id && o.pose === "steady")
+}
+
+export function topple(s, name, j, cut, why) {
+    const place = s.places[name]
+    const lost = j.cells.filter(c => c.y >= cut && place.blocks[key(c.x, c.y)] !== undefined)
+    if (lost.length === 0 || j.state === "clearing")
+        return
+    if (s.falls === undefined)
+        s.falls = []
+    for (const c of lost) {
+        s.falls.push({ place: name, x: c.x, y: c.y, m: place.blocks[key(c.x, c.y)], t: s.t, vx: between(s, -3, 3) })
+        delete place.blocks[key(c.x, c.y)]
+    }
+    s.falls = s.falls.slice(-40)
+    j.state = "active"
+    tell(s, why + ", and the top of " + nameOf(s, j.owner) + "'s " + j.kind + " came down")
+    for (const o of s.folk)
+        if (o.place === name && free(o) && Math.abs(o.x - j.x - j.w / 2) < 12) {
+            emote(s, o, o.id === j.owner ? "storm" : "alarm", 3)
+            o.plan = [{ do: "look", left: 1.5 }]
+        }
+}
+
+export function choices(s, f, ctx) {
+    const place = s.places[f.place]
+    const t = castOf(s, f.id).traits
+    const n = f.needs
+    const out = []
+    const add = (goal, score, make) => out.push({ goal: goal, score: score, make: make })
+    const near = others(s, f)
+    const edge = x => clamp(x, 1, place.cols - 1)
+
+    const nappers = s.folk.filter(dozing).length
+    add("sleep", Math.pow(1 - n.energy, 2) * 2.2 * (ctx.night || nappers < 2 || n.energy < 0.1 ? 1 : 0.3) + (ctx.night && f.id !== "moth" ? 0.35 : 0), () => {
+        const home = place.projects.find(j => j.kind === "hut" && j.state === "done" && (j.owner === f.id || (f.bonds[j.owner] || 0) > 0.3))
+        const plan = home === undefined ? [] : [{ do: "go", x: home.x + 1 + rnd(s) * (home.w - 2) }]
+        return plan.concat({ do: "sleep", left: between(s, 25, 60) })
+    })
+    if (place.nodes.some(b => b.kind === "berry" && b.left > 0))
+        add("eat", Math.pow(1 - n.food, 2) * 2.4, () => [{ do: "go", x: nearestNode(place, f, "berry").x + 0.5 }, { do: "eat", x: nearestNode(place, f, "berry").x, left: 3 }])
+    add("wander", 0.25 + t.curious * 0.35, () => [{ do: "go", x: edge(f.x + between(s, -18, 18)) }, { do: "look", left: between(s, 1, 4) }])
+    add("sit", 0.18 + t.grumpy * 0.15, () => [{ do: "sit", left: between(s, 5, 14) }])
+    add("dance", (1 - n.fun) * (0.3 + t.playful * 0.5), () => [{ do: "dance", left: between(s, 4, 9) }])
+    add("search", t.curious * (f.curio === "" ? 0.5 : 0.1), () => [{ do: "go", x: edge(between(s, 1, place.cols - 1)) }, { do: "search", left: 3 }])
+
+    const active = place.projects.filter(j => j.state === "active")
+    const done = place.projects.filter(j => j.state === "done")
+    const keen = j => 0.45 + t.diligent * 0.6 + (j.owner === f.id ? 0.3 : clamp(f.bonds[j.owner] || 0, -0.4, 0.4)) + (j.hands.includes(f.id) ? 0.1 : 0)
+    const job = active.slice().sort((a, b) => keen(b) - keen(a))[0]
+    if (job !== undefined) {
+        const plan = buildPlan(s, f, job)
+        const lacking = wantedMaterial(s, f, job)
+        if (plan.length > 0 && (carried(f) >= 3 || lacking === ""))
+            add("build", keen(job) + 0.25, () => plan)
+        else if (lacking !== "" && carried(f) < BAG)
+            add("gather", keen(job), () => gatherPlan(s, f, lacking))
+        else if (carried(f) >= BAG)
+            add("empty", 0.7, () => [{ do: "empty", left: 1.2 }])
+    }
+    if (job !== undefined) {
+        const mate = near.find(o => job.hands.includes(o.id) && missing(place, job).some(c => (f.bag[c.m] || 0) > 0 && !(o.bag[c.m] > 0)) && carried(o) < BAG && (f.bonds[o.id] || 0) >= 0)
+        if (mate !== undefined)
+            add("supply", 0.4 + t.social * 0.5, () => [{ do: "meet", who: mate.id, left: 14 }, { do: "hand", who: mate.id, job: job.id, left: 1.2 }])
+    }
+    const high = s.folk.find(o => o !== f && o.place === f.place && o.ladder && ["build", "clear"].includes(o.goal) && (f.bonds[o.id] || 0) >= 0 && !helped(s, o))
+    if (high !== undefined)
+        add("steady", 0.6 + t.social * 0.5 + t.diligent * 0.2, () => [{ do: "go", x: edge(high.x + (f.x < high.x ? -0.7 : 0.7)) }, { do: "steady", who: high.id, left: 20 }])
+    if (active.length < 2 && place.projects.length < PROJECTS)
+        add("propose", 0.3 + t.diligent * 0.45 + (active.length === 0 ? 0.3 : 0), () => {
+            const homeless = !place.projects.some(j => j.kind === "hut" && j.owner === f.id)
+            const crew = near.filter(o => (f.bonds[o.id] || 0) >= 0)
+            const grand = crew.length >= 2 && !place.projects.some(j => j.kind === "hall") && rnd(s) < 0.35
+            const j = propose(s, f, grand ? "hall" : homeless && rnd(s) < 0.6 ? "hut" : pick(s, Object.keys(PLANS).filter(k => k !== "hall")))
+            if (j !== null && grand) {
+                tell(s, nameOf(s, f.id) + " called everyone over to help")
+                for (const o of crew) {
+                    j.hands.push(o.id)
+                    o.plan = [{ do: "go", x: edge(j.x + between(s, 0, j.w)), run: true }, { do: "cheer", left: 2 }]
+                }
+            }
+            return j === null ? [{ do: "look", left: 2 }] : [{ do: "go", x: j.x + 0.5 }, { do: "cheer", left: 2 }]
+        })
+    const crowded = place.projects.length >= PROJECTS || done.length >= 3 && place.projects.reduce((w, j) => w + j.w + 1, 0) > place.cols * 0.5
+    const old = done.filter(j => s.t - j.born > 4500).sort((a, b) => a.born - b.born)[0]
+    if (crowded && old !== undefined && !place.projects.some(j => j.state === "clearing"))
+        add("retire", 0.5 + t.diligent * 0.3, () => {
+            old.state = "clearing"
+            tell(s, nameOf(s, f.id) + " decided the old " + old.kind + " should make room for something new")
+            return [{ do: "go", x: old.x + 0.5 }, { do: "look", left: 2 }]
+        })
+    const clearing = place.projects.find(j => j.state === "clearing")
+    if (clearing !== undefined) {
+        const left = clearing.cells.filter(c => place.blocks[key(c.x, c.y)] !== undefined && !claimed(s, f, c)).sort((a, b) => b.y - a.y)[0]
+        if (left !== undefined)
+            add("clear", 0.5 + t.diligent * 0.5, () => [{ do: "go", x: left.x + 0.5 }, { do: "climb", y: left.y }, { do: "lift", x: left.x, y: left.y, left: 0.6 }, { do: "climb", y: 0 }])
+    }
+    if (done.length > 0) {
+        const j = pick(s, done)
+        const top = j.cells.reduce((a, c) => c.y > a.y ? c : a, j.cells[0])
+        if (place.blocks[key(top.x, top.y)] !== undefined)
+            add("climb", 0.1 + t.curious * 0.25, () => [{ do: "go", x: top.x + 0.5 }, { do: "climb", y: top.y + 1 }, { do: "view", left: between(s, 4, 12) }])
+        if (ctx.mischief && j.owner !== f.id)
+            add("prank", t.mischief * 0.55 - Math.max(0, f.bonds[j.owner] || 0) * 0.2, () => [{ do: "go", x: top.x + 0.5, sneak: true }, { do: "climb", y: top.y }, { do: "lift", x: top.x, y: top.y, left: 1, prank: j.owner }, { do: "climb", y: 0 }, { do: "go", x: edge(f.x + between(s, -20, 20)), run: true }, { do: "giggle", left: 2 }])
+    }
+    const foe = f.memory.slice().reverse().find(m => m.what === "was pranked")
+    const target = foe === undefined ? undefined : done.find(j => j.owner === foe.who)
+    if (ctx.mischief && target !== undefined) {
+        const spot = roof(place, target).sort((a, b) => b.y - a.y)[0]
+        if (spot !== undefined)
+            add("revenge", 0.35 + t.grumpy * 0.4 + t.mischief * 0.3, () => [{ do: "go", x: spot.x, sneak: true }, { do: "climb", y: spot.y - 1 }, { do: "lift", x: Math.floor(spot.x), y: spot.y - 1, left: 1, prank: foe.who, even: true }, { do: "climb", y: 0 }, { do: "go", x: edge(f.x + between(s, -20, 20)), run: true }, { do: "giggle", left: 2 }])
+    }
+    if (near.length > 0 && done.length > 0) {
+        const o = pick(s, near)
+        const j = pick(s, done)
+        const tops = roof(place, j)
+        if (tops.length > 2)
+            add("chase", (1 - n.fun) * (0.25 + t.playful * 0.75), () => {
+                const left = Math.abs(f.x - tops[0].x) < Math.abs(f.x - tops[tops.length - 1].x)
+                const path = left ? tops : tops.reverse()
+                const off = edge(path[path.length - 1].x + (left ? 2.5 : -2.5))
+                const route = () => [{ do: "go", x: path[0].x, run: true }, { do: "climb", y: path[0].y }].concat(path.slice(1).map(p => Object.assign({}, p)), { do: "jump", x: off, y: 0, off: j.id })
+                o.goal = "chase"
+                o.plan = route().concat({ do: "giggle", left: 2 })
+                tell(s, nameOf(s, f.id) + " chased " + nameOf(s, o.id) + " across the roof of a " + j.kind)
+                return [{ do: "point", left: 0.9 }].concat(route(), { do: "cheer", left: 2 })
+            })
+    }
+    if (near.length > 0) {
+        const o = near.slice().sort((a, b) => (f.bonds[b.id] || 0) + rnd(s) - (f.bonds[a.id] || 0) - rnd(s))[0]
+        add("chat", (1 - n.company) * (0.4 + t.social * 0.8), () => [{ do: "meet", who: o.id, left: 14 }, { do: "talk", who: o.id, left: between(s, 3, 7) }])
+        add("tag", (1 - n.fun) * (0.2 + t.playful * 0.8), () => [{ do: "meet", who: o.id, left: 14 }, { do: "tag", who: o.id, left: 12 }])
+        add("race", (1 - n.fun) * t.playful * 0.7, () => [{ do: "meet", who: o.id, left: 14 }, { do: "race", who: o.id, x: edge(f.x < place.cols / 2 ? f.x + between(s, 10, 25) : f.x - between(s, 10, 25)) }])
+        if (f.curio !== "" && (f.bonds[o.id] || 0) > 0.15 && !f.memory.some(m => m.what === "was given " + f.curio))
+            add("gift", 0.35 + t.social * 0.4, () => [{ do: "meet", who: o.id, left: 14 }, { do: "gift", who: o.id, left: 2 }])
+    }
+    if (s.order.length > 1)
+        add("travel", t.curious * 0.22, () => {
+            const i = s.order.indexOf(f.place)
+            const right = i === 0 || i < s.order.length - 1 && rnd(s) < 0.5
+            return [{ do: "go", x: right ? place.cols - 0.5 : 0.5 }, { do: "travel", to: s.order[right ? i + 1 : i - 1], right: right }]
+        })
+    if (ctx.pointer && ctx.pointer.place === f.place && s.t - f.seen > 40 && Math.abs(ctx.pointer.x - f.x) < 14)
+        add("visit", 0.2 + t.curious * 0.7, () => {
+            f.seen = s.t
+            return [{ do: "go", x: edge(ctx.pointer.x + (f.x < ctx.pointer.x ? -1.5 : 1.5)) }, { do: "wave", left: 2.5 }]
+        })
+    return out
+}
+
+function think(s, f, ctx) {
+    const list = choices(s, f, ctx)
+    let best = null
+    let top = -Infinity
+    for (const o of list) {
+        const stale = WORK.includes(o.goal) ? Math.max(0.25, 1.1 - f.toil * 0.14) : f.recent.includes(o.goal) && o.goal !== "sleep" && o.goal !== "eat" ? 0.45 : 1
+        const score = o.score * stale + rnd(s) * 0.3
+        if (score > top) {
+            top = score
+            best = o
+        }
+    }
+    f.goal = best.goal
+    f.toil = WORK.includes(best.goal) ? Math.min(8, f.toil + 1) : Math.max(0, f.toil - 1.5)
+    f.recent.push(best.goal)
+    if (f.recent.length > 3)
+        f.recent.shift()
+    f.plan = best.make()
+}
+
+function drop(s, f) {
+    f.plan = []
+    f.leap = false
+    f.ladder = false
+    f.air = f.y > floorAt(s.places[f.place], f.x, f.y)
+}
+
+function toward(s, f, x, speed, dt, pose) {
+    const d = x - f.x
+    if (Math.abs(d) <= speed * dt) {
+        f.x = x
+        return true
+    }
+    f.face = d < 0 ? -1 : 1
+    f.x += f.face * speed * dt
+    setPose(s, f, pose)
+    return false
+}
+
+function talkOver(s, f, o) {
+    const a = castOf(s, f.id).traits
+    const b = castOf(s, o.id).traits
+    const alike = 1 - (Math.abs(a.playful - b.playful) + Math.abs(a.diligent - b.diligent)) / 2
+    const grudge = f.memory.some(m => m.what === "was pranked" && m.who === o.id) ? 0.35 : 0
+    const warm = alike * 0.5 + (f.bonds[o.id] || 0) * 0.4 + rnd(s) * 0.7 - (a.grumpy + b.grumpy) * 0.18 - grudge
+    f.needs.company = o.needs.company = 1
+    if (warm < 0.2) {
+        bond(f, o.id, -0.12)
+        bond(o, f.id, -0.12)
+        emote(s, f, "storm")
+        emote(s, o, "storm")
+        remember(s, f, "argued", o.id)
+        remember(s, o, "argued", f.id)
+        tell(s, nameOf(s, f.id) + " and " + nameOf(s, o.id) + " had an argument")
+        o.plan = [{ do: "go", x: clamp(o.x + (o.x < f.x ? -8 : 8), 1, s.places[o.place].cols - 1) }, { do: "sulk", left: 5 }]
+        return
+    }
+    const sore = (x, y) => x.memory.some(m => m.what === "was pranked" && m.who === y.id)
+    if (sore(f, o) || sore(o, f)) {
+        f.memory = f.memory.filter(m => !(m.what === "was pranked" && m.who === o.id))
+        o.memory = o.memory.filter(m => !(m.what === "was pranked" && m.who === f.id))
+        tell(s, nameOf(s, f.id) + " and " + nameOf(s, o.id) + " called a truce")
+    }
+    const before = f.bonds[o.id] || 0
+    bond(f, o.id, 0.1)
+    bond(o, f.id, 0.1)
+    emote(s, f, "heart")
+    emote(s, o, "heart")
+    if (before < 0.5 && f.bonds[o.id] >= 0.5)
+        tell(s, nameOf(s, f.id) + " and " + nameOf(s, o.id) + " became good friends")
+}
+
+function lift(s, f, k) {
+    const place = s.places[f.place]
+    const m = place.blocks[key(k.x, k.y)]
+    if (m === undefined)
+        return
+    delete place.blocks[key(k.x, k.y)]
+    if (carried(f) < BAG)
+        f.bag[m] = (f.bag[m] || 0) + 1
+    const j = place.projects.find(p => p.cells.some(c => c.x === k.x && c.y === k.y))
+    if (j === undefined)
+        return
+    if (j.state === "clearing") {
+        if (missing(place, j).length === j.cells.length) {
+            place.projects.splice(place.projects.indexOf(j), 1)
+            tell(s, nameOf(s, f.id) + " cleared the last of the old " + j.kind)
+        }
+        return
+    }
+    j.state = "active"
+    if (k.prank === undefined)
+        return
+    f.needs.fun = 1
+    if (k.even === true) {
+        const at = f.memory.findIndex(m => m.what === "was pranked" && m.who === k.prank)
+        if (at >= 0)
+            f.memory.splice(at, 1)
+    }
+    if (["tower", "hall", "hut"].includes(j.kind) && rnd(s) < (k.even === true ? 0.4 : 0.2))
+        topple(s, f.place, j, Math.max(2, k.y - 2), nameOf(s, f.id) + " pulled out the wrong block")
+    else
+        tell(s, nameOf(s, f.id) + (k.even === true ? " got even and took a block off " : " sneaked a block off ") + nameOf(s, k.prank) + "'s " + j.kind)
+    const victim = s.folk.find(o => o.id === k.prank)
+    if (victim !== undefined) {
+        bond(victim, f.id, -0.15)
+        remember(s, victim, "was pranked", f.id)
+        if (victim.place === f.place && free(victim) && Math.abs(victim.x - f.x) < 12) {
+            emote(s, victim, "storm", 4)
+            victim.plan = [{ do: "meet", who: f.id, left: 6, run: true }, { do: "sulk", left: 2 }]
+        }
+    }
+}
+
+function lay(s, f, k) {
+    const place = s.places[f.place]
+    const j = place.projects.find(p => p.id === k.job)
+    if (j === undefined || j.state !== "active" || !rests(place, k, {}) || place.blocks[key(k.x, k.y)] !== undefined || !(f.bag[k.m] > 0))
+        return
+    f.bag[k.m]--
+    place.blocks[key(k.x, k.y)] = k.m
+    if (!j.hands.includes(f.id))
+        j.hands.push(f.id)
+    if (missing(place, j).length > 0)
+        return
+    j.state = "done"
+    if (j.finished) {
+        tell(s, nameOf(s, f.id) + " repaired " + (j.owner === f.id ? "their own " : nameOf(s, j.owner) + "'s ") + j.kind)
+        if (j.owner !== f.id) {
+            const o = s.folk.find(x => x.id === j.owner)
+            if (o !== undefined)
+                bond(o, f.id, 0.15)
+        }
+        return
+    }
+    j.finished = true
+    tell(s, j.hands.map(id => nameOf(s, id)).join(", ").replace(/, ([^,]*)$/, " and $1") + " finished " + KIND_NAMES[j.kind])
+    for (const id of j.hands) {
+        const h = s.folk.find(o => o.id === id)
+        if (h === undefined)
+            continue
+        h.mood = 1
+        emote(s, h, "spark", 4)
+        remember(s, h, "finished " + j.kind)
+        for (const other of j.hands)
+            if (other !== id)
+                bond(h, other, 0.12)
+        if (h !== f && h.place === f.place && free(h))
+            h.plan = [{ do: "cheer", left: 3 }]
+    }
+    f.plan.push({ do: "cheer", left: 3 })
+}
+
+const POSES = { sleep: "sleep", eat: "eat", look: "look", sit: "sit", dance: "dance", search: "search", gather: "gather", lay: "lay", lift: "lay", cheer: "cheer", talk: "talk", wave: "wave", giggle: "cheer", sulk: "sulk", view: "sit", gift: "offer", empty: "search", hand: "offer", land: "land", skid: "skid", trip: "trip", point: "point" }
+
+function finish(s, f, k) {
+    const place = s.places[f.place]
+    const n = f.needs
+    if (k.do === "lay")
+        lay(s, f, k)
+    else if (k.do === "hand") {
+        const o = s.folk.find(x => x.id === k.who)
+        const j = place.projects.find(p => p.id === k.job)
+        if (o === undefined || j === undefined || o.place !== f.place || Math.abs(o.x - f.x) > 3)
+            return
+        for (const c of missing(place, j))
+            if (f.bag[c.m] > 0 && carried(o) < BAG) {
+                f.bag[c.m]--
+                o.bag[c.m] = (o.bag[c.m] || 0) + 1
+            }
+        bond(o, f.id, 0.06)
+        bond(f, o.id, 0.04)
+        emote(s, o, "spark")
+        o.goal = "build"
+        o.plan = buildPlan(s, o, j)
+    }
+    else if (k.do === "lift")
+        lift(s, f, k)
+    else if (k.do === "empty")
+        f.bag = {}
+    else if (k.do === "gather" || k.do === "eat") {
+        const node = place.nodes.find(o => o.x === k.x)
+        if (node === undefined || node.left <= 0)
+            return
+        node.left--
+        if (k.do === "eat")
+            n.food = Math.min(1, n.food + 0.6)
+        else if (carried(f) < BAG)
+            f.bag[node.kind] = (f.bag[node.kind] || 0) + 1
+    } else if (k.do === "sleep") {
+        n.energy = 1
+        emote(s, f, "", 0)
+    } else if (k.do === "dance" || k.do === "view")
+        n.fun = Math.min(1, n.fun + 0.6)
+    else if (k.do === "search" && f.curio === "" && rnd(s) < 0.35) {
+        f.curio = pick(s, CURIOS)
+        emote(s, f, "idea")
+        remember(s, f, "found " + f.curio)
+        tell(s, nameOf(s, f.id) + " found " + f.curio)
+    } else if (k.do === "talk" || k.do === "gift") {
+        const o = s.folk.find(x => x.id === k.who)
+        if (o === undefined || o.place !== f.place || Math.abs(o.x - f.x) > 3)
+            return
+        if (k.do === "talk") {
+            talkOver(s, f, o)
+            return
+        }
+        tell(s, nameOf(s, f.id) + " gave " + nameOf(s, o.id) + " " + f.curio)
+        remember(s, o, "was given " + f.curio, f.id)
+        if (o.curio === "")
+            o.curio = f.curio
+        f.curio = ""
+        bond(o, f.id, 0.25)
+        bond(f, o.id, 0.1)
+        emote(s, o, "heart")
+    }
+}
+
+function perform(s, f, dt) {
+    const place = s.places[f.place]
+    const k = f.plan[0]
+    const o = k.who === undefined ? undefined : s.folk.find(x => x.id === k.who)
+    if (k.who !== undefined && (o === undefined || o.place !== f.place || k.do !== "steady" && !free(o))) {
+        f.plan = []
+        return
+    }
+    const pace = SPEED * (0.8 + f.needs.energy * 0.4)
+    if (k.do === "go") {
+        if (f.y > 0) {
+            f.y = Math.max(0, f.y - 4 * dt)
+            f.ladder = f.y > 0
+            setPose(s, f, "climb")
+            return
+        }
+        f.ladder = false
+        if (k.run && rnd(s) < dt * 0.05) {
+            emote(s, f, "dizzy", 2)
+            f.plan.unshift({ do: "trip", left: 1.5 })
+            return
+        }
+        if (toward(s, f, clamp(k.x, 0.5, place.cols - 0.5), k.run ? pace * 2 : k.sneak ? pace * 0.6 : pace, dt, k.run ? "run" : k.sneak ? "sneak" : "walk")) {
+            f.plan.shift()
+            if (k.run)
+                f.plan.unshift({ do: "skid", left: 0.4 })
+        }
+    } else if (k.do === "jump") {
+        if (k.t === undefined) {
+            k.t = 0
+            k.x0 = f.x
+            k.y0 = f.y
+            k.span = 0.38 + Math.abs(k.x - f.x) * 0.05 + Math.abs(k.y - f.y) * 0.05
+            f.face = k.x < f.x ? -1 : 1
+            f.leap = true
+            f.ladder = false
+        }
+        k.t += dt
+        const p = Math.min(1, k.t / k.span)
+        f.x = k.x0 + (k.x - k.x0) * p
+        f.y = k.y0 + (k.y - k.y0) * p + Math.sin(p * Math.PI) * 0.9
+        setPose(s, f, "leap")
+        if (p === 1) {
+            f.x = k.x
+            f.y = k.y
+            f.leap = false
+            f.plan.shift()
+            if (k.off !== undefined) {
+                f.needs.fun = 1
+                f.plan.unshift({ do: "land", left: 0.35 })
+                const j = place.projects.find(b => b.id === k.off)
+                if (j !== undefined && j.state === "done" && rnd(s) < 0.08)
+                    topple(s, f.place, j, Math.max(2, j.cells.reduce((m, c) => Math.max(m, c.y), 0) - 1), nameOf(s, f.id) + " landed a bit too hard")
+            }
+        }
+    } else if (k.do === "steady") {
+        k.left -= dt
+        if (k.left <= 0 || !o.ladder || Math.abs(o.x - f.x) > 1.2) {
+            if (k.left < 17) {
+                bond(o, f.id, 0.06)
+                bond(f, o.id, 0.04)
+            }
+            f.plan.shift()
+        } else {
+            f.face = o.x < f.x ? -1 : 1
+            setPose(s, f, "steady")
+        }
+    } else if (k.do === "climb") {
+        const d = k.y - f.y
+        if (Math.abs(d) <= 2.4 * dt) {
+            f.y = k.y
+            f.ladder = k.y > 0 && floorAt(place, f.x, f.y) !== k.y
+            f.plan.shift()
+        } else {
+            f.y += Math.sign(d) * 2.4 * dt
+            f.ladder = true
+            setPose(s, f, "climb")
+        }
+    } else if (k.do === "meet") {
+        k.left -= dt
+        const at = clamp(o.x + (f.x < o.x ? -1.3 : 1.3), 0.5, place.cols - 0.5)
+        if (toward(s, f, at, k.run ? pace * 1.9 : pace * 1.25, dt, k.run ? "run" : "walk") || Math.abs(o.x - f.x) < 1.5) {
+            f.plan.shift()
+            f.face = o.x < f.x ? -1 : 1
+            const next = f.plan[0]
+            if (next !== undefined && next.who === o.id) {
+                o.face = -f.face
+                o.plan = next.do === "race" ? [{ do: "go", x: next.x, run: true }, { do: "cheer", left: 2 }] : next.do === "tag" ? [{ do: "go", x: clamp(o.x + (o.x < place.cols / 2 ? 1 : -1) * between(s, 8, 18), 1, place.cols - 1), run: true }] : [{ do: "talk", left: next.left + 1 }]
+            }
+        } else if (k.left <= 0)
+            f.plan = []
+    } else if (k.do === "tag") {
+        k.left -= dt
+        toward(s, f, o.x, pace * 2.2, dt, "run")
+        if (Math.abs(o.x - f.x) < 0.8 || k.left <= 0) {
+            const caught = k.left > 0
+            f.needs.fun = o.needs.fun = 1
+            bond(f, o.id, 0.05)
+            bond(o, f.id, 0.05)
+            f.plan = [{ do: caught ? "cheer" : "sit", left: 3 }]
+            if (caught)
+                o.plan = [{ do: rnd(s) < 0.5 ? "giggle" : "sulk", left: 2 }]
+        }
+    } else if (k.do === "race") {
+        if (toward(s, f, k.x, pace * 2, dt, "run")) {
+            const won = Math.abs(o.x - k.x) > 0.2
+            f.needs.fun = o.needs.fun = 1
+            tell(s, nameOf(s, won ? f.id : o.id) + " beat " + nameOf(s, won ? o.id : f.id) + " in a race")
+            f.plan = [{ do: won ? "cheer" : "sulk", left: 3 }]
+        }
+    } else if (k.do === "travel") {
+        if (has(s.places, k.to)) {
+            f.place = k.to
+            f.x = k.right ? 0.5 : s.places[k.to].cols - 0.5
+            tell(s, nameOf(s, f.id) + " set off to explore another screen")
+        }
+        f.plan = [{ do: "go", x: clamp(f.x + (k.right ? 8 : -8), 1, s.places[f.place].cols - 1) }, { do: "look", left: 3 }]
+    } else if (has(POSES, k.do)) {
+        setPose(s, f, POSES[k.do])
+        if (k.do === "sleep")
+            emote(s, f, "sleep", 1)
+        const held = k.do === "lay" && helped(s, f)
+        if (k.do === "lay" && f.y >= 3 && !held && rnd(s) < dt * 0.012) {
+            f.air = true
+            f.ladder = false
+            f.plan = []
+            emote(s, f, "alarm", 2)
+            tell(s, nameOf(s, f.id) + " slipped off the ladder with nobody holding it")
+            return
+        }
+        k.left -= held ? dt * 1.8 : dt
+        if (k.left <= 0) {
+            f.plan.shift()
+            finish(s, f, k)
+        }
+    } else
+        f.plan = []
+}
+
+function fall(s, f, dt) {
+    const place = s.places[f.place]
+    f.vy -= GRAVITY * dt
+    f.x += f.vx * dt
+    if (f.x < 0.5 || f.x > place.cols - 0.5) {
+        f.x = clamp(f.x, 0.5, place.cols - 0.5)
+        f.vx *= -0.5
+    }
+    const ground = floorAt(place, f.x, f.y)
+    f.y += f.vy * dt
+    setPose(s, f, "fall")
+    if (f.y > ground)
+        return
+    const hard = f.vy < -14
+    f.y = ground
+    f.vx = f.vy = 0
+    f.air = false
+    f.plan = [{ do: "land", left: 0.35 }, { do: hard ? "sulk" : "look", left: hard ? 2.5 : 0.8 }]
+    if (hard)
+        emote(s, f, "dizzy", 3)
+}
+
+export function step(s, dt, ctx) {
+    s.t += dt
+    if (s.falls !== undefined)
+        s.falls = s.falls.filter(b => s.t - b.t < 2.5)
+    for (const name of s.order)
+        for (const n of s.places[name].nodes)
+            if (n.left < 5) {
+                n.grow += dt
+                if (n.grow > 45) {
+                    n.grow = 0
+                    n.left++
+                }
+            }
+    for (const f of s.folk) {
+        const n = f.needs
+        n.energy = clamp(n.energy - dt / (1500 + castOf(s, f.id).traits.playful * 900 + s.folk.indexOf(f) * 170), 0, 1)
+        n.food = clamp(n.food - dt / 600, 0, 1)
+        n.fun = clamp(n.fun - dt / 260, 0, 1)
+        n.company = clamp(n.company - dt / 300, 0, 1)
+        f.mood += (n.energy * 0.3 + n.food * 0.3 + n.fun * 0.2 + n.company * 0.2 - f.mood) * dt / 60
+        if (f.emote !== "" && s.t > f.emoteUntil)
+            f.emote = ""
+        if (f.held)
+            setPose(s, f, "held")
+        else if (f.air)
+            fall(s, f, dt)
+        else if (!f.ladder && !f.leap && f.y > floorAt(s.places[f.place], f.x, f.y))
+            drop(s, f)
+        else if (f.plan.length === 0)
+            think(s, f, ctx)
+        else
+            perform(s, f, dt)
+    }
+}
+
+export function grab(s, id) {
+    const f = s.folk.find(o => o.id === id)
+    if (f === undefined)
+        return
+    f.held = true
+    f.air = f.ladder = f.leap = false
+    f.plan = []
+    emote(s, f, "alarm", 2)
+}
+
+export function carry(s, id, x, y) {
+    const f = s.folk.find(o => o.id === id)
+    if (f === undefined || !f.held)
+        return
+    f.x = clamp(x, 0.5, s.places[f.place].cols - 0.5)
+    f.y = clamp(y, 0, ROWS)
+}
+
+export function release(s, id, vx, vy) {
+    const f = s.folk.find(o => o.id === id)
+    if (f === undefined || !f.held)
+        return
+    f.held = false
+    f.air = true
+    f.vx = clamp(vx, -25, 25)
+    f.vy = clamp(vy, -25, 18)
+    remember(s, f, "was thrown", "you")
+}
+
+export function poke(s, id) {
+    const f = s.folk.find(o => o.id === id)
+    if (f === undefined || f.held || f.air || f.leap)
+        return
+    const pokes = f.memory.filter(m => m.what === "was poked" && s.t - m.t < 30).length
+    const cross = pokes >= 3 || pokes >= 1 && castOf(s, id).traits.grumpy > 0.6
+    remember(s, f, "was poked", "you")
+    emote(s, f, cross ? "storm" : "heart")
+    if (!f.ladder && f.y === 0)
+        f.plan = cross ? [{ do: "go", x: clamp(f.x + (f.x < s.places[f.place].cols / 2 ? 10 : -10), 1, s.places[f.place].cols - 1), run: true }, { do: "sulk", left: 3 }] : [{ do: "wave", left: 2 }]
+}
+
+const DOING = { sleep: "having a nap", eat: "eating berries", wander: "out for a walk", sit: "taking a break", dance: "dancing", search: "looking for trinkets", build: "building", gather: "gathering materials", empty: "sorting their bag", propose: "planning something new", retire: "making room for something new", clear: "clearing old blocks", climb: "enjoying the view", prank: "up to something", chat: "chatting", tag: "playing tag", race: "racing", gift: "giving a present", travel: "travelling", visit: "watching your pointer", supply: "bringing materials to a friend", steady: "holding the ladder", revenge: "getting even", chase: "running over the rooftops" }
+
+export function summary(s) {
+    return {
+        folk: s.folk.map(f => ({ id: f.id, name: nameOf(s, f.id), screen: f.place, x: Math.round(f.x * 10) / 10, y: Math.round(f.y * 10) / 10, pose: f.pose, doing: DOING[f.goal] || "settling in", mood: Math.round(f.mood * 100) / 100, bag: f.bag, curio: f.curio, friends: Object.keys(f.bonds).filter(id => f.bonds[id] >= 0.5).map(id => nameOf(s, id)), rivals: Object.keys(f.bonds).filter(id => f.bonds[id] <= -0.3).map(id => nameOf(s, id)) })),
+        places: s.order.map(name => ({ screen: name, blocks: Object.keys(s.places[name].blocks).length, projects: s.places[name].projects.map(j => ({ kind: j.kind, owner: nameOf(s, j.owner), state: j.state, left: j.state === "active" ? missing(s.places[name], j).length : 0 })) }))
+    }
+}

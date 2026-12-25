@@ -407,6 +407,24 @@ Explained in [plugins/rgb](../plugins/rgb.md).
 | `temp.cooldown` | `300` |  |
 | `temp.pinned` | `[]` |  |
 
+## companions
+
+Explained in [plugins/companions](../plugins/companions.md).
+
+| Key | Default | Per screen |
+|---|---|:---:|
+| `companions.count` | `5` |  |
+| `companions.pack` | `""` |  |
+| `companions.fps` | `30` |  |
+| `companions.rate` | `10` |  |
+| `companions.cell` | `24` |  |
+| `companions.layer` | `"desktop"` |  |
+| `companions.screens` | `[]` |  |
+| `companions.workspaces` | `[]` |  |
+| `companions.mouse` | `true` |  |
+| `companions.mischief` | `true` |  |
+| `companions.away` | `true` |  |
+
 ## placement
 
 Explained in [configuration](../configuration.md#where-panels-open).
@@ -575,6 +593,7 @@ Explained in [configuration](../configuration.md#turning-parts-off).
 | `parts.fatest` | `true` |  |
 | `parts.rgb` | `true` |  |
 | `parts.temp` | `true` |  |
+| `parts.companions` | `true` |  |
 | `parts.media` | `true` |  |
 | `parts.notify` | `true` |  |
 | `parts.pad` | `true` |  |

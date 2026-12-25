@@ -1,0 +1,6 @@
+module qs.plugins.companions
+singleton Companions 1.0 Companions.qml
+CompanionsPage 1.0 CompanionsPage.qml
+CompanionsWindow 1.0 CompanionsWindow.qml
+Figure 1.0 Figure.qml
+SylCompanions 1.0 SylCompanions.qml

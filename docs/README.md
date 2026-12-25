@@ -22,7 +22,7 @@ Sylvaris is a modular Wayland desktop shell for Hyprland, niri and sway. It is w
 ## Plugins
 
 - [SylPlugins](plugins/README.md): turning plugins on, installing and writing your own
-- [Diver](plugins/diver.md), [AirPods](plugins/airpods.md), [FaTest](plugins/fatest.md), [Keep Awake](plugins/awake.md), [SylRGB](plugins/rgb.md) and [SylTemp](plugins/temp.md), the built-in ones
+- [Diver](plugins/diver.md), [AirPods](plugins/airpods.md), [FaTest](plugins/fatest.md), [Keep Awake](plugins/awake.md), [SylRGB](plugins/rgb.md), [SylTemp](plugins/temp.md) and [Desktop Companions](plugins/companions.md), the built-in ones
 
 ## Reference
 

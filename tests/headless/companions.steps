@@ -1,0 +1,22 @@
+sleep 1.5
+check ! sylvaris companions state
+syl plugins enable companions
+sleep 3
+shot companions-start
+check sylvaris companions state | grep -q '"visible":true'
+syl companions skip 25
+wait sylvaris companions state | grep -q '"catchingUp":false'
+sleep 2
+shot companions-later
+syl companions story
+check sylvaris companions story | grep -q finished
+check sylvaris companions poke bramble
+sleep 0.4
+shot companions-poke
+syl settings open companions
+sleep 2
+shot companions-settings
+syl settings close
+syl plugins disable companions
+sleep 1.5
+check ! sylvaris companions state

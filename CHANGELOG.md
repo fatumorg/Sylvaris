@@ -4,6 +4,10 @@ All notable changes to Sylvaris are listed here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+### Added
+
+- Desktop Companions, a built-in plugin: small folk who live along the bottom of the screen, gather materials, build together, make friends, argue and play tricks on their own, with character packs and a world that is saved between sessions
+
 ## [1.11.1] - 2026-12-20
 
 ### Fixed

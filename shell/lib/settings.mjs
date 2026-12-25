@@ -25,6 +25,7 @@ import { DEFAULT_PAPER, validatePaper } from "./paper.mjs"
 import { DEFAULT_WEATHER, validateWeather } from "./weather.mjs"
 import { DEFAULT_RGB, validateRgb } from "./rgb.mjs"
 import { DEFAULT_TEMP, validateTemp } from "./temp.mjs"
+import { DEFAULT_COMPANIONS, validateCompanions } from "./companions.mjs"
 import { DEFAULT_LOOK, validateLook, lookDefaults } from "./look.mjs"
 
 export const CORNERS = ["top-left", "top-center", "top-right"]
@@ -43,6 +44,7 @@ export const PARTS = {
     fatest: [],
     rgb: [],
     temp: ["Temps"],
+    companions: ["Companions"],
     media: ["Headphones", "Equalizer", "Media"],
     notify: ["Apps", "Battery", "Dnd", "Notifications"],
     pad: ["Apps"],
@@ -142,6 +144,7 @@ export const DEFAULT_SETTINGS = {
     top: DEFAULT_TOP,
     rgb: DEFAULT_RGB,
     temp: DEFAULT_TEMP,
+    companions: DEFAULT_COMPANIONS,
     placement: DEFAULT_PLACEMENT,
     screens: {},
     capture: DEFAULT_CAPTURE,
@@ -412,6 +415,7 @@ export function validateSettings(raw, userLooks) {
     v.top = validateTop(v.top)
     v.rgb = validateRgb(v.rgb)
     v.temp = validateTemp(v.temp)
+    v.companions = validateCompanions(v.companions)
     const place = isObject(v.placement) ? v.placement : {}
     v.placement = Object.assign({}, place)
     for (const key of Object.keys(DEFAULT_PLACEMENT))

@@ -25,7 +25,7 @@ test("hubs group pages by what people look for", () => {
         ["system", ["general", "displays", "sound", "power", "access", "keyboard"]],
         ["shortcuts", ["keybinds", "commands"]],
         ["security", ["lock", "polkit"]],
-        ["plugins", ["plugins", "diver", "fatest", "rgb", "temp"]],
+        ["plugins", ["plugins", "diver", "fatest", "rgb", "temp", "companions"]],
         ["about", ["about"]]
     ])
     assert.equal(HUBS.find(h => h.key === "time").label, "Clock & weather")

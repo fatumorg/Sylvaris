@@ -17,6 +17,7 @@ import qs.plugins.diver
 import qs.plugins.fatest
 import qs.plugins.rgb
 import qs.plugins.temp
+import qs.plugins.companions
 import qs.switcher
 import qs.lock
 import qs.polkit
@@ -61,6 +62,7 @@ ShellRoot {
             fatest: fatestLoader,
             rgb: rgbLoader,
             temp: tempLoader,
+            companions: companionsLoader,
             switcher: switcherLoader,
             lock: lockLoader,
             polkit: polkitLoader,
@@ -92,6 +94,7 @@ ShellRoot {
             Weather: () => Weather,
             Diver: () => Diver,
             Temps: () => Temps,
+            Companions: () => Companions,
             Notifications: () => Notifications,
             Apps: () => Apps,
             Equalizer: () => Equalizer,
@@ -302,6 +305,7 @@ ShellRoot {
             fatest: root.part("fatest") !== null ? root.part("fatest").state() : undefined,
             rgb: root.part("rgb") !== null ? root.part("rgb").state() : undefined,
             temp: root.part("temp") !== null ? root.part("temp").state() : undefined,
+            companions: root.part("companions") !== null ? root.part("companions").state() : undefined,
             keybinds: Keybinds.applied,
             sync: root.on("Sync") ? Sync.state() : undefined,
             plugins: root.on("Plugins") ? Plugins.state() : undefined,
@@ -401,7 +405,7 @@ ShellRoot {
 
         SylPad {
             id: padPart
-            tiles: root.on("settings") ? M.tiles().filter(t => (t.id !== "sylvaris.diver" || Diver.plugged) && (t.id !== "sylvaris.fatest" || root.on("fatest")) && (t.id !== "sylvaris.rgb" || root.on("rgb")) && (t.id !== "sylvaris.temp" || root.on("temp"))) : []
+            tiles: root.on("settings") ? M.tiles().filter(t => (t.id !== "sylvaris.diver" || Diver.plugged) && (t.id !== "sylvaris.fatest" || root.on("fatest")) && (t.id !== "sylvaris.rgb" || root.on("rgb")) && (t.id !== "sylvaris.temp" || root.on("temp")) && (t.id !== "sylvaris.companions" || root.on("companions"))) : []
             onOpened: root.solo(padPart)
             onSettingsRequested: section => root.need("settings").showSection(section)
         }
@@ -497,6 +501,13 @@ ShellRoot {
             id: tempPart
             onOpened: root.solo(tempPart)
         }
+    }
+
+    LazyLoader {
+        id: companionsLoader
+        active: root.on("companions")
+
+        SylCompanions {}
     }
 
     LazyLoader {
@@ -1112,6 +1123,15 @@ ShellRoot {
                 },
                 state: () => root.need("temp").state()
             }, () => root.part("temp") !== null, "SylTemp is off; turn it on in SylSettings › Plugins or with: sylvaris plugins enable temp"),
+            companions: I.gated({
+                default: "state",
+                open: () => root.need("companions").open(),
+                poke: id => Companions.poke(id || ""),
+                story: () => Companions.story(),
+                skip: minutes => Companions.skip(Number(minutes)),
+                reset: () => Companions.reset(),
+                state: () => Companions.state()
+            }, () => root.part("companions") !== null, "Desktop Companions is off; turn it on in SylSettings › Plugins or with: sylvaris plugins enable companions"),
             capture: {
                 toggle: () => root.need("capture").toggle(),
                 open: () => root.need("capture").open(),
