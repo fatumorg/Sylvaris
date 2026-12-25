@@ -9,6 +9,15 @@ syl companions skip 25
 wait sylvaris companions state | grep -q '"catchingUp":false'
 sleep 2
 shot companions-later
+check sylvaris companions history | grep -q "was founded by"
+check sylvaris companions lore odo | grep -q Wish
+syl companions toggle
+sleep 0.5
+shot companions-hidden
+check sylvaris companions state | grep -q '"visible":false,"hidden":true'
+syl companions toggle
+sleep 0.5
+check sylvaris companions state | grep -q '"visible":true,"hidden":false'
 syl companions story
 check sylvaris companions story | grep -q finished
 check sylvaris companions poke bramble

@@ -30,7 +30,8 @@ export const ACTIONS = [
     { id: "dnd toggle", label: "Do not disturb" },
     { id: "nightlight toggle", label: "Night light" },
     { id: "privacy toggle", label: "Mute microphones and cameras" },
-    { id: "top toggle", label: "Task manager", part: "top" }
+    { id: "top toggle", label: "Task manager", part: "top" },
+    { id: "companions toggle", label: "Hide or show companions", part: "companions" }
 ]
 
 const MODS = ["SUPER", "CTRL", "ALT", "SHIFT"]

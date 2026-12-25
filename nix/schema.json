@@ -330,8 +330,8 @@
   "companions": {
     "count": 5,
     "pack": "",
-    "fps": 30,
-    "rate": 10,
+    "fps": 60,
+    "rate": 30,
     "cell": 30,
     "layer": "above",
     "screens": [],

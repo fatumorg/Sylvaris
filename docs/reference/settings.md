@@ -415,8 +415,8 @@ Explained in [plugins/companions](../plugins/companions.md).
 |---|---|:---:|
 | `companions.count` | `5` |  |
 | `companions.pack` | `""` |  |
-| `companions.fps` | `30` |  |
-| `companions.rate` | `10` |  |
+| `companions.fps` | `60` |  |
+| `companions.rate` | `30` |  |
 | `companions.cell` | `30` |  |
 | `companions.layer` | `"above"` |  |
 | `companions.screens` | `[]` |  |

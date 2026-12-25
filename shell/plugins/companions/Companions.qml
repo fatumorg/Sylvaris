@@ -5,6 +5,8 @@ import SylStack
 import qs
 import qs.services
 import "../../lib/companions.mjs" as C
+import "../../lib/companionsRig.mjs" as R
+import "../../lib/companionsLore.mjs" as Lore
 
 Singleton {
     id: root
@@ -28,9 +30,21 @@ Singleton {
     property var before: ({})
     property real last: 0
     property real owed: 0
+    property real drawn: 0
+    readonly property var styles: {
+        const out = {};
+        root.cast.forEach((c, i) => {
+            out[c.id] = R.styleOf(c, i);
+        });
+        return out;
+    }
     property int debt: 0
     property int frame: 0
     property int stamp: 0
+    property int pulse: 0
+    property bool hidden: false
+    property var rigs: ({})
+    property var map: ({})
     property int built: 0
     property string holding: ""
     property var pointer: null
@@ -80,6 +94,21 @@ Singleton {
                     }));
             C.setWindows(w, name, list, ground / z.cell);
         }
+        const map = {};
+        for (const o of Stack.screens) {
+            const z = root.sizes[o.name];
+            if (z !== undefined && w.places[o.name] !== undefined)
+                map[o.name] = {
+                    x: o.x,
+                    y: o.y,
+                    w: z.width,
+                    h: z.height,
+                    cell: z.cell,
+                    ground: feet[o.name]
+                };
+        }
+        root.map = map;
+        C.setMap(w, map);
         if (JSON.stringify(feet) !== JSON.stringify(root.feet))
             root.feet = feet;
     }
@@ -137,6 +166,7 @@ Singleton {
             const gone = (Date.now() - (saved.savedAt || saved.log[saved.log.length - 1].at)) / 1000;
             root.debt = Math.round(Math.max(0, Math.min(7200, gone)) * 5);
         }
+        root.hidden = saved !== null && saved.hidden;
         root.last = Date.now();
         root.arrange();
         root.refresh();
@@ -144,6 +174,7 @@ Singleton {
 
     function refresh(): void {
         root.stamp++;
+        root.pulse++;
         root.built++;
     }
 
@@ -185,21 +216,102 @@ Singleton {
             root.owed -= dt;
             moved = true;
         }
-        if (moved)
+        if (moved) {
             root.stamp++;
-        if (root.visible)
+            if (root.stamp % Math.max(1, Math.round(root.cfg.rate / 3)) === 0)
+                root.pulse++;
+        }
+        if (root.visible) {
+            root.animate(now);
             root.frame++;
+        }
+    }
+
+    function globe(place: string, x: real, y: real): var {
+        const m = root.map[place];
+        return m === undefined ? null : {
+            x: m.x + x * m.cell,
+            y: m.y + m.ground - y * m.cell
+        };
     }
 
     function spot(f: var): var {
+        const now = root.globe(f.place, f.x, f.y);
         const b = root.before[f.id];
-        if (b === undefined || b.place !== f.place || f.held)
-            return f;
+        const was = b === undefined || f.held || now === null ? null : root.globe(b.place, b.x, b.y);
+        if (was === null || Math.hypot(was.x - now.x, was.y - now.y) > 160)
+            return now;
         const k = Math.min(1, root.owed * root.cfg.rate);
         return {
-            x: b.x + (f.x - b.x) * k,
-            y: b.y + (f.y - b.y) * k
+            x: was.x + (now.x - was.x) * k,
+            y: was.y + (now.y - was.y) * k
         };
+    }
+
+    function gaze(f: var, at: var, u: real): real {
+        const you = root.pointer;
+        if (you === null || ["stand", "look", "sit", "wave", "walk", "talk"].indexOf(f.pose) < 0)
+            return 0;
+        const p = root.globe(you.place, you.x, you.y);
+        if (p === null || Math.hypot(p.x - at.x, p.y - at.y + 1.6 * u) > 10 * u)
+            return 0;
+        return Math.max(-34, Math.min(34, Math.atan2(p.y - at.y + 1.9 * u, Math.max(u, Math.abs(p.x - at.x))) * 57.3));
+    }
+
+    function animate(now: real): void {
+        const w = root.world;
+        const dt = Math.max(0, Math.min(0.1, (now - root.drawn) / 1000));
+        root.drawn = now;
+        for (const f of w.folk) {
+            const m = root.map[f.place];
+            const at = m === undefined ? null : root.spot(f);
+            if (at === null)
+                continue;
+            const u = m.cell * 1.5;
+            let r = root.rigs[f.id];
+            if (r === undefined) {
+                r = R.createRig(at.x, at.y, u, f.face);
+                root.rigs[f.id] = r;
+            }
+            const t = Math.max(0, w.t + root.owed - f.since);
+            R.advance(r, {
+                x: at.x,
+                y: at.y,
+                u: u,
+                face: f.face,
+                mode: f.pose,
+                t: t,
+                p: t / f.span,
+                flip: f.flip,
+                floor: f.air || f.held ? m.y + m.ground - f.floor * m.cell : at.y,
+                vx: f.vx / 1.5,
+                tossed: f.tossed,
+                ledge: f.on !== null && f.on.edge !== "bottom",
+                gaze: root.gaze(f, at, u),
+                style: root.styles[f.id]
+            }, dt);
+        }
+    }
+
+    function hide(on: bool): void {
+        root.hidden = on;
+        if (root.world !== null) {
+            root.world.hidden = on;
+            root.save();
+        }
+    }
+
+    function history(): string {
+        return root.world === null ? "" : root.world.history.map(l => (l.at > 0 ? Qt.formatDateTime(new Date(l.at), "d MMM yyyy HH:mm") + "  " : "") + l.text).join("\n");
+    }
+
+    function lore(id: string): string {
+        if (id === "")
+            return Lore.LEGENDS.map(l => l.name.charAt(0).toUpperCase() + l.name.slice(1) + "\n" + l.text).concat(root.cast.map(c => c.name + "\n" + Lore.bio(c)).filter(t => t.indexOf("\n") < t.length - 1)).join("\n\n");
+        const who = root.cast.find(c => c.id === id);
+        if (who === undefined)
+            throw new Error("nobody called " + id + " lives here; see sylvaris companions state");
+        return Lore.bio(who) || who.name + " has never said where they come from.";
     }
 
     function grab(id: string): void {
@@ -207,8 +319,11 @@ Singleton {
         root.holding = id;
     }
 
-    function carry(id: string, x: real, y: real): void {
-        C.carry(root.world, id, x, y);
+    function carry(id: string, gx: real, gy: real): void {
+        const f = root.world.folk.find(o => o.id === id);
+        const at = f === undefined ? null : C.locate(root.world, gx, gy, f.place);
+        if (at !== null)
+            C.carry(root.world, id, at.x, at.y - 2.25, at.place);
     }
 
     function release(id: string, vx: real, vy: real): void {
@@ -253,6 +368,7 @@ Singleton {
     function reset(): void {
         root.debt = 0;
         root.world = C.createWorld(Date.now() % 2147483647, root.places, root.cast);
+        root.world.hidden = root.hidden;
         root.arrange();
         root.refresh();
         root.save();
@@ -265,6 +381,7 @@ Singleton {
         } : C.summary(root.world);
         return Object.assign(out, {
             visible: root.visible,
+            hidden: root.hidden,
             catchingUp: root.debt > 0,
             pack: root.pack === null ? "" : root.cfg.pack,
             error: root.packError

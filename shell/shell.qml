@@ -1126,6 +1126,11 @@ ShellRoot {
             companions: I.gated({
                 default: "state",
                 open: () => root.need("companions").open(),
+                toggle: () => Companions.hide(!Companions.hidden),
+                hide: () => Companions.hide(true),
+                show: () => Companions.hide(false),
+                lore: id => Companions.lore(id || ""),
+                history: () => Companions.history(),
                 poke: id => Companions.poke(id || ""),
                 hit: id => Companions.hit(id || "", 1),
                 feed: id => Companions.feed(id || ""),

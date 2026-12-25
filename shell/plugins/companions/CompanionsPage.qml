@@ -5,6 +5,7 @@ import qs.services
 import qs.components
 import qs.settings
 import "../../lib/companions.mjs" as C
+import "../../lib/companionsLore.mjs" as Lore
 
 Column {
     id: page
@@ -12,15 +13,15 @@ Column {
     required property var host
     readonly property var cfg: Settings.values.companions
     readonly property var folk: {
-        Companions.stamp;
+        Companions.pulse;
         return Companions.world === null ? [] : C.summary(Companions.world).folk;
     }
     readonly property var yours: {
-        Companions.stamp;
+        Companions.pulse;
         return Companions.world === null ? [] : C.summary(Companions.world).yours;
     }
     readonly property string story: {
-        Companions.stamp;
+        Companions.pulse;
         return Companions.story();
     }
 
@@ -39,6 +40,17 @@ Column {
                 from: 1
                 to: 8
                 onStepped: v => Settings.set("companions.count", v)
+            }
+        }
+
+        SettingRow {
+            title: "Hide them all"
+            key: "companions.hide"
+            subtitle: "Folk and buildings vanish at once and life goes on unseen; give it a key in Shortcuts, Key bindings"
+
+            Toggle {
+                checked: Companions.hidden
+                onToggled: v => Companions.hide(v)
             }
         }
 
@@ -171,7 +183,7 @@ Column {
             Stepper {
                 value: page.cfg.fps
                 from: 5
-                to: 60
+                to: 144
                 step: 5
                 onStepped: v => Settings.set("companions.fps", v)
             }
@@ -186,7 +198,8 @@ Column {
             Stepper {
                 value: page.cfg.rate
                 from: 4
-                to: 20
+                to: 60
+                step: 2
                 onStepped: v => Settings.set("companions.rate", v)
             }
         }
@@ -214,6 +227,101 @@ Column {
                 subtitle: row.f.doing + " · " + (row.f.mood > 0.7 ? "happy" : row.f.mood > 0.4 ? "fine" : "gloomy") + (row.f.curio !== "" ? " · carrying " + row.f.curio : "") + (row.f.friends.length > 0 ? " · friends with " + row.f.friends.join(", ") : "")
                 last: row.index === page.folk.length - 1
             }
+        }
+    }
+
+    component Passage: Column {
+        id: passage
+
+        property string head: ""
+        property string body: ""
+        property string foot: ""
+
+        width: parent.width
+        spacing: 4
+
+        Text {
+            width: parent.width
+            textFormat: Text.PlainText
+            text: passage.head
+            color: Theme.text
+            font.family: Tokens.fontUi
+            font.pixelSize: Tokens.bodySize
+            font.weight: Font.DemiBold
+        }
+
+        Text {
+            width: parent.width
+            textFormat: Text.PlainText
+            wrapMode: Text.Wrap
+            text: passage.body
+            color: Theme.textDim
+            font.family: Tokens.fontUi
+            font.pixelSize: Tokens.smallSize
+        }
+
+        Text {
+            visible: passage.foot !== ""
+            width: parent.width
+            textFormat: Text.PlainText
+            wrapMode: Text.Wrap
+            text: passage.foot
+            color: Theme.accent
+            font.family: Tokens.fontUi
+            font.pixelSize: Tokens.smallSize
+        }
+
+        Item {
+            width: 1
+            height: 8
+        }
+    }
+
+    Card {
+        title: "Their stories"
+
+        Repeater {
+            model: Companions.cast
+
+            delegate: Passage {
+                required property var modelData
+                readonly property var f: page.folk.find(o => o.id === modelData.id)
+                head: modelData.name
+                body: Lore.bio(modelData) || "Has never said where they come from."
+                foot: f === undefined ? "" : Lore.deedsLine(f.deeds)
+            }
+        }
+    }
+
+    Card {
+        title: "Old tales"
+        note: "They tell each other these, mostly at night."
+
+        Repeater {
+            model: Lore.LEGENDS
+
+            delegate: Passage {
+                required property var modelData
+                head: modelData.name.charAt(0).toUpperCase() + modelData.name.slice(1)
+                body: modelData.text
+            }
+        }
+    }
+
+    Card {
+        title: "History of this settlement"
+
+        Text {
+            width: parent.width
+            textFormat: Text.PlainText
+            wrapMode: Text.Wrap
+            text: {
+                Companions.pulse;
+                return Companions.history();
+            }
+            color: Theme.textDim
+            font.family: Tokens.fontUi
+            font.pixelSize: Tokens.smallSize
         }
     }
 

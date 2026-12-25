@@ -29,7 +29,7 @@ PanelWindow {
     Connections {
         target: Companions
 
-        function onStampChanged() {
+        function onPulseChanged() {
             land.check();
         }
 

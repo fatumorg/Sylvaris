@@ -16,7 +16,7 @@ PanelWindow {
     readonly property bool atDesk: win.cfg.workspaces.length === 0 || win.desk !== undefined && (win.cfg.workspaces.indexOf(win.desk.name) >= 0 || win.cfg.workspaces.indexOf(String(win.desk.index)) >= 0)
     readonly property real ground: Companions.feet[win.place] || win.height
     readonly property real big: win.cell * 1.5
-    readonly property bool shown: Companions.world !== null && !win.covered && win.atDesk
+    readonly property bool shown: Companions.world !== null && !Companions.hidden && !win.covered && win.atDesk
     property var hits: []
 
     function report(): void {
@@ -121,8 +121,10 @@ PanelWindow {
             who: Companions.cast[index]
             place: win.place
             cell: win.cell
-            ground: win.ground
             big: win.big
+            origin: win.modelData
+            wide: win.width
+            deep: win.height
         }
     }
 }

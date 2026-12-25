@@ -4,12 +4,17 @@ Small folk who live along the bottom of your screen. Bramble, Pim, Odo, Wick, So
 
 They know you are there, too. They look at your pointer, come over to say hello, swing from it, bring you the trinkets they find and are glad when you come back. They sit on your windows, knock on them and peek inside.
 
+They do not talk. What they think shows in how they move: weight, wind-ups, stumbles, a sulk with hugged knees, a flip off a roof when they feel like it. Their feet stay where they step, and when you pick one up or throw them the whole body goes limp and swings.
+
 Everything happens in a make-believe world. They never read or change your files, and they never move or close a window.
 
 ```sh
 sylvaris plugins enable companions
 sylvaris companions story        # what happened lately
 sylvaris companions state
+sylvaris companions history      # the milestones of this settlement
+sylvaris companions lore odo     # where someone comes from; no name for everything
+sylvaris companions toggle       # hide or show them all; also: hide, show
 sylvaris companions poke pim     # also: hit, feed
 sylvaris companions skip 30      # play the next 30 minutes at once
 sylvaris companions reset        # start a new world
@@ -25,7 +30,8 @@ With Home Manager: `programs.sylvaris.plugins.enabled.companions = true;`, and t
 | Move the pointer back and forth over one slowly | enjoy being petted |
 | Double-click | get a berry |
 | Drag, then let go gently over a window | stay there on a little shelf, and move along with the window |
-| Drag and let go while moving | fly; they can land on the top edge of a window |
+| Drag and let go while moving | fly, tumble and get up again; they can land on the top edge of a window |
+| Throw or carry one over the edge towards another screen | end up on that screen, also when the screens are not level |
 | Right-click, or shake the pointer across one | tumble, get up and fight back, then make up |
 
 However rough the play fight, they always end up liking you. Everywhere else, clicks go through to whatever is behind.
@@ -38,6 +44,14 @@ However rough the play fight, they always end up liking you. Everywhere else, cl
 - `away` plays out up to two missed hours when Sylvaris starts.
 
 The world is kept in `~/.local/state/sylvaris/companions.json`.
+
+## Hiding them quickly
+
+SylSettings › Shortcuts › Key bindings has "Hide or show companions". One press removes folk and buildings from every screen, the next brings them back. They stay hidden after a restart, and life goes on unseen. In Home Manager: `programs.sylvaris.keybinds."companions toggle" = "SUPER+H";`.
+
+## Where they come from
+
+Each of the six has a past, a wish and a secret, and some of them knew each other before they arrived, which decides who starts out as friends. There are six old tales about the Margin, the First Lamp and the Hand, and they tell them to each other, mostly at night. On top of that every settlement writes its own history: who founded it, the first hut, friendships, feuds, fallen towers and first flights. All of it is on the settings page.
 
 ## Limits
 
@@ -72,4 +86,4 @@ A pack is a folder in `~/.config/sylvaris/companions/<name>/` with a `pack.json`
 }
 ```
 
-Each pose is one row of equal frames in a PNG or WebP, facing right. `stand` is required and fills in for any pose you leave out: `walk`, `run`, `sneak`, `climb`, `sleep`, `sit`, `sulk`, `gather`, `lay`, `cheer`, `dance`, `talk`, `wave`, `eat`, `search`, `look`, `held` and `fall`. Without a `sheet`, pick a built-in shape with `head` (`sprout`, `bell`, `acorn`, `lantern`, `tufts` or `moth`) and colours with `body` and `trim`.
+Each pose is one row of equal frames in a PNG or WebP, facing right. `stand` is required and fills in for any pose you leave out: `walk`, `run`, `sneak`, `climb`, `sleep`, `sit`, `sulk`, `gather`, `lay`, `cheer`, `dance`, `talk`, `wave`, `eat`, `search`, `look`, `held` and `fall`. `crouch`, `leap`, `land`, `skid`, `rise`, `down`, `punch`, `laugh`, `knock`, `peek`, `petted`, `offer`, `point`, `steady`, `hang`, `trip` and `out` work too. `lore` is a text of up to 600 characters for the settings page. Without a `sheet`, pick a built-in shape with `head` (`sprout`, `bell`, `acorn`, `lantern`, `tufts` or `moth`) and colours with `body` and `trim`.

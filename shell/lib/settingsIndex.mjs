@@ -197,6 +197,7 @@ const ROWS = [
     {key: "fatest.server", title: "Server ID", tab: "fatest", advanced: true},
     {key: "temp.open", title: "Open SylTemp", tab: "temp", subtitle: "Or run sylvaris temp toggle", words: ["temperature", "sensors", "cpu", "gpu"]},
     {key: "companions.count", title: "How many live here", tab: "companions"},
+    {key: "companions.hide", title: "Hide them all", tab: "companions", subtitle: "Folk and buildings vanish at once and life goes on unseen; give it a key in Shortcuts, Key bindings"},
     {key: "companions.layer", title: "Where they live", tab: "companions"},
     {key: "companions.cell", title: "Companion size", tab: "companions"},
     {key: "companions.mouse", title: "React to the mouse", tab: "companions", subtitle: "Click to greet, stroke to pet, double-click to feed, right-click for a play fight, drag to pick up"},

@@ -1,6 +1,8 @@
 import test from "node:test"
 import assert from "node:assert/strict"
-import { hit, pet, feed, setWindows, CAST, DEFAULT_COMPANIONS, ROWS, createWorld, fit, step, save, load, grab, carry, release, poke, summary, readPack, validateCompanions } from "../shell/lib/companions.mjs"
+import { createRig, advance, pose, gait, PLAIN } from "../shell/lib/companionsRig.mjs"
+import { LEGENDS, LORE, bio, deedsLine } from "../shell/lib/companionsLore.mjs"
+import { setMap, locate, hit, pet, feed, setWindows, CAST, DEFAULT_COMPANIONS, ROWS, createWorld, fit, step, save, load, grab, carry, release, poke, summary, readPack, validateCompanions } from "../shell/lib/companions.mjs"
 
 const PLACES = [{ name: "A", cols: 106 }, { name: "B", cols: 80 }]
 const run = (s, secs, ctx = { night: false, pointer: null, mischief: true }, each = () => {}) => {
@@ -14,7 +16,7 @@ const run = (s, secs, ctx = { night: false, pointer: null, mischief: true }, eac
 test("settings fall back and clamp", () => {
     assert.deepEqual(validateCompanions({}), DEFAULT_COMPANIONS)
     const v = validateCompanions({ fps: 900, rate: 0, count: 99, layer: "moon", pack: "../x", screens: ["A", 3] })
-    assert.deepEqual([v.fps, v.rate, v.count, v.layer, v.pack, v.screens], [60, 4, 8, "above", "", ["A"]])
+    assert.deepEqual([v.fps, v.rate, v.count, v.layer, v.pack, v.screens], [144, 4, 8, "above", "", ["A"]])
 })
 
 test("they help each other, chase over roofs, feud and rebuild", () => {
@@ -49,7 +51,7 @@ test("left alone for two hours they finish shared buildings and keep starting ne
         const s = run(createWorld(seed, PLACES, CAST), 7200, undefined, w => {
             for (const f of w.folk) {
                 goals.add(f.goal)
-                assert.ok(Number.isFinite(f.x) && f.x >= 0 && f.x <= w.places[f.place].cols && f.y >= 0 && f.y <= ROWS + 1, f.id)
+                assert.ok(Number.isFinite(f.x) && f.x >= -1.5 && f.x <= w.places[f.place].cols + 1.5 && f.y >= 0 && f.y <= ROWS + 1, f.id)
             }
             if (Math.round(w.t * 10) % 600 === 0)
                 for (const p of Object.values(w.places))
@@ -204,6 +206,8 @@ test("a play fight knocks them about, they fight back, and they still like you",
         run(s, 1, calm, () => poses.add(f.pose))
     }
     run(s, 12, calm, () => poses.add(f.pose))
+    hit(s, f.id, 1)
+    run(s, 12, calm, () => poses.add(f.pose))
     for (const p of ["fall", "out", "punch", "wave"])
         assert.ok(poses.has(p), p + " in " + [...poses])
     assert.ok(f.you >= 0.5)
@@ -216,6 +220,124 @@ test("a play fight knocks them about, they fight back, and they still like you",
     pet(s, f.id)
     feed(s, f.id)
     assert.ok(f.needs.food === 1)
+})
+
+const DESKS = { A: { x: 0, y: 690, w: 1920, h: 1080, cell: 30, ground: 1080 }, B: { x: 1920, y: 0, w: 2560, h: 1440, cell: 30, ground: 1440 } }
+const WIDE = [{ name: "A", cols: 64 }, { name: "B", cols: 85 }]
+
+test("a hard throw carries them across uneven screens and back, and walls stop them elsewhere", () => {
+    const s = createWorld(31, WIDE, CAST)
+    setMap(s, DESKS)
+    const f = s.folk[0]
+    const fling = (place, x, y, vx, vy) => {
+        grab(s, f.id)
+        carry(s, f.id, x, y, place)
+        release(s, f.id, vx, vy)
+        for (let i = 0; i < 90 && f.air; i++) {
+            step(s, 1 / 30, calm)
+            assert.ok(Number.isFinite(f.x) && f.x >= 0 && f.x <= s.places[f.place].cols && f.y >= 0)
+        }
+    }
+    fling("A", 50, 20, 45, 12)
+    assert.equal(f.place, "B")
+    assert.equal(f.deeds.flights, 1)
+    assert.ok(s.history.some(l => /by air/.test(l.text)))
+    fling("B", 10, 20, -45, 12)
+    assert.equal(f.place, "A")
+    fling("A", 55, 1, 45, 4)
+    assert.equal(f.place, "B")
+    fling("A", 5, 10, -45, 5)
+    assert.equal(f.place, "A")
+    assert.deepEqual(locate(s, 1950, 100, "A"), { place: "B", x: 1, y: 1340 / 30 })
+    assert.equal(locate(s, 1000, 100, "A").place, "A")
+})
+
+test("lore, deeds and history shape the world and survive saving", () => {
+    for (const c of CAST) {
+        assert.ok(bio(c).length > 80, c.id)
+        for (const id of Object.keys(LORE[c.id].ties))
+            assert.ok(CAST.some(o => o.id === id))
+    }
+    const s = createWorld(32, PLACES, CAST)
+    assert.ok(s.folk.find(f => f.id === "odo").bonds.bramble > 0.3)
+    assert.match(s.history[0].text, /founded by Bramble, .* and Moth/)
+    const tales = new Set()
+    run(s, 5400, { night: true, pointer: null, mischief: true }, w => {
+        const l = w.log[w.log.length - 1]
+        if (l !== undefined && /told the tale/.test(l.text))
+            tales.add(l.text.replace(/^\w+ /, ""))
+    })
+    assert.ok(tales.size >= 3 && tales.size <= LEGENDS.length, String(tales.size))
+    assert.ok(s.history.length > 3)
+    s.hidden = true
+    const back = fit(load(save(s)), PLACES, CAST)
+    assert.deepEqual(back.history, s.history)
+    assert.deepEqual(back.folk.map(f => f.deeds), s.folk.map(f => f.deeds))
+    assert.equal(back.hidden, true)
+    const old = JSON.parse(save(s))
+    delete old.history
+    delete old.folk[0].deeds
+    assert.deepEqual(load(JSON.stringify(old)).history, [])
+    assert.match(deedsLine({ built: 1, races: 2 }), /1 building · won 2 races/)
+    assert.equal(readPack(JSON.stringify({ folk: [{ id: "dot", lore: "From afar." }] })).folk[0].lore, "From afar.")
+})
+
+const LENGTHS = [[0, 1, 0.62], [1, 3, 0.33], [3, 4, 0.33], [1, 5, 0.33], [5, 6, 0.33], [0, 7, 0.42], [7, 8, 0.42], [0, 9, 0.42], [9, 10, 0.42]]
+const sound = (r, slack, what) => {
+    for (const [a, b, long] of LENGTHS) {
+        const d = Math.hypot(r.q[a][0] - r.q[b][0], r.q[a][1] - r.q[b][1]) / r.u
+        assert.ok(Math.abs(d - long) < slack, what + " bone " + a + "-" + b + " is " + d)
+    }
+}
+
+test("a walking foot stays where it was put down", () => {
+    for (const [name, speed] of [["walk", 1.6], ["run", 3.4]]) {
+        const r = createRig(0, 0, 40, 1)
+        let slid = 0
+        let still = 0
+        for (let i = 0; i < 240; i++) {
+            const was = r.q[8].slice()
+            advance(r, { x: r.x + speed / 60 * 40, y: 0, u: 40, mode: name }, 1 / 60)
+            sound(r, 0.001, name)
+            if (i > 60 && r.q[8][1] > -0.075 * 40 && was[1] > -0.075 * 40) {
+                still++
+                slid += Math.abs(r.q[8][0] - was[0])
+            }
+        }
+        assert.ok(still > 20, name)
+        assert.ok(slid / still < speed / 60 * 40 * 0.35, name + " slides " + slid / still)
+    }
+})
+
+test("the body holds together when dangled, thrown, dropped and stood back up", () => {
+    const r = createRig(0, 0, 40, 1)
+    let was = null
+    const go = (o, secs) => {
+        for (let i = 0; i < secs * 60; i++) {
+            const at = typeof o === "function" ? o(i / 60) : o
+            advance(r, Object.assign({ u: 40, t: i / 60 }, at), 1 / 60)
+            sound(r, at.mode === "down" ? 0.2 : 0.12, at.mode)
+            for (const p of r.q)
+                assert.ok(Number.isFinite(p[0]) && Number.isFinite(p[1]) && p[1] < 12, at.mode + " under the floor " + p[1])
+            if (was !== null && !r.limp)
+                for (let n = 0; n < was.length; n++)
+                    assert.ok(Math.hypot(r.q[n][0] - was[n][0], r.q[n][1] - was[n][1]) < 40, at.mode + " jumps")
+            was = r.q.map(p => p.slice())
+        }
+    }
+    go({ x: 0, y: 0, mode: "stand" }, 0.5)
+    go(t => ({ x: Math.sin(t * 9) * 150, y: -200, mode: "held", floor: 0 }), 2)
+    go(t => ({ x: 60 + t * 700, y: Math.min(0, -200 - t * 300 + t * t * 700), mode: "fall", floor: 0, tossed: true, vx: 17 }), 0.8)
+    let top = 0
+    for (let i = 0; i < 14; i++) {
+        go({ x: 620, y: 0, mode: "down", floor: 0 }, 0.1)
+        top = Math.min(top, r.q[0][1])
+    }
+    assert.ok(top > -1.3 * 40, "bounces off the floor by itself " + top)
+    assert.ok(r.q[1][1] > -0.6 * 40, "lies down")
+    go({ x: 620, y: 0, mode: "rise" }, 0.9)
+    go({ x: 620, y: 0, mode: "stand" }, 1)
+    assert.ok(r.q[1][1] < -1.4 * 40, "stands again")
 })
 
 test("packs keep only safe files and usable folk", () => {

@@ -1,10 +1,7 @@
 import QtQuick
 import QtQuick.Shapes
-import qs
 import qs.services
 import qs.components
-import "../../lib/companionsPose.mjs" as P
-import "../../lib/icons.mjs" as Icons
 
 Item {
     id: fig
@@ -14,46 +11,65 @@ Item {
     property string place: ""
     property real cell: 24
     property real big: 36
-    property string speech: ""
-    property bool shelf: false
-    property real gaze: 0
-    property real ground: 0
+    property var origin: null
+    property real wide: 0
+    property real deep: 0
+    readonly property real u: fig.big
+    readonly property real thick: Math.max(2.5, fig.u * 0.125)
     readonly property var sheet: fig.who && fig.who.sheet ? fig.who.sheet : null
     readonly property color ink: fig.who ? Qt.darker(fig.who.body, 1.5) : "black"
-    property var self: null
-    property var p: P.pose("stand", 0, 0)
+    readonly property color far: fig.who ? Qt.darker(fig.who.body, 1.22) : "gray"
+    readonly property var instead: ({
+            down: "fall",
+            out: "sleep",
+            trip: "fall",
+            hang: "held",
+            rise: "sit",
+            laugh: "cheer"
+        })
+    property var q: []
+    property real turn: 1
+    property bool tool: false
     property string mode: "stand"
     property real clock: 0
     property string emote: ""
     property bool ladder: false
+    property bool shelf: false
     property real high: 0
-    property int facing: 1
     property string load: ""
-    readonly property real u: fig.big
+    property real burst: 0
+    property real burstX: 0
 
     function sync(): void {
         const w = Companions.world;
         const f = w === null || !fig.who ? undefined : w.folk.find(o => o.id === fig.who.id);
-        fig.visible = f !== undefined && f.place === fig.place;
-        if (!fig.visible)
+        const r = f === undefined ? undefined : Companions.rigs[f.id];
+        const home = f !== undefined && f.place === fig.place;
+        const m = f === undefined ? undefined : Companions.map[f.place];
+        const own = Companions.map[fig.place];
+        const near = home || r !== undefined && m !== undefined && own !== undefined && (f.air || f.held || Math.abs(m.y + m.ground - own.y - own.ground) < 2);
+        const x = r === undefined ? 0 : r.x - fig.origin.x;
+        const y = r === undefined ? 0 : r.y - fig.origin.y;
+        const seen = r !== undefined && near && x > -2 * fig.u && x < fig.wide + 2 * fig.u && y > -2 * fig.u && y < fig.deep + 3 * fig.u;
+        fig.opacity = seen ? 1 : 0;
+        fig.visible = seen || hand.pressed;
+        if (!fig.visible || r === undefined)
             return;
-        const at = Companions.spot(f);
-        fig.x = at.x * fig.cell - fig.width / 2;
-        fig.y = fig.ground - at.y * fig.cell - fig.height;
-        fig.clock = w.t + Companions.owed - f.since;
+        fig.x = x - fig.width / 2;
+        fig.y = y - fig.height;
+        fig.clock = Math.max(0, w.t + Companions.owed - f.since);
+        if (f.pose !== fig.mode && (f.pose === "down" || f.pose === "out" || f.pose === "land" && fig.mode === "fall")) {
+            fig.burst = w.t;
+            fig.burstX = x;
+        }
         fig.mode = f.pose;
-        if (fig.sheet === null)
-            fig.p = P.pose(f.pose, fig.clock, fig.index * 0.37);
-        fig.facing = f.face;
+        fig.q = r.q.map(p => [p[0] - r.x + fig.width / 2, p[1] - r.y + fig.height]);
+        fig.turn = r.limp ? r.face : r.turn;
+        fig.tool = r.tool;
         fig.emote = f.emote;
-        fig.speech = f.say;
         fig.shelf = f.on !== null && f.on.edge === "perch";
-        const you = Companions.pointer;
-        const near = you !== null && you.place === fig.place && Math.hypot(you.x - at.x, you.y - at.y - 2.5) < 14 && ["stand", "look", "sit", "wave", "walk", "talk"].indexOf(f.pose) >= 0;
-        const aim = near ? Math.max(-38, Math.min(38, -Math.atan2(you.y - at.y - 3, Math.max(1, Math.abs(you.x - at.x))) * 57.3)) : 0;
-        fig.gaze += (aim - fig.gaze) * 0.25;
         fig.ladder = f.ladder;
-        fig.high = at.y;
+        fig.high = f.y;
         fig.load = f.plan.length === 0 ? "" : f.pose === "lay" ? f.plan[0].m || "" : f.plan[0].do === "hand" ? Object.keys(f.bag).find(m => f.bag[m] > 0) || "" : "";
     }
 
@@ -76,26 +92,43 @@ Item {
     component Bone: Rectangle {
         id: bone
 
-        property real long: 0.4
-        property real turn: 0
-        default property alias next: tip.data
+        property int from: 0
+        property int to: 1
+        readonly property var a: fig.q[bone.from] || [0, 0]
+        readonly property var b: fig.q[bone.to] || [0, 0]
+        readonly property real dx: bone.b[0] - bone.a[0]
+        readonly property real dy: bone.b[1] - bone.a[1]
 
-        width: Math.max(2.5, fig.u * 0.115)
-        height: fig.u * bone.long + width
-        radius: width / 2
+        x: bone.a[0] - bone.height / 2
+        y: bone.a[1] - bone.height / 2
+        width: Math.hypot(bone.dx, bone.dy) + bone.height
+        height: fig.thick
+        radius: height / 2
         color: fig.who ? fig.who.body : "gray"
         antialiasing: true
         transform: Rotation {
-            origin.x: bone.width / 2
-            origin.y: bone.width / 2
-            angle: bone.turn
+            origin.x: bone.height / 2
+            origin.y: bone.height / 2
+            angle: Math.atan2(bone.dy, bone.dx) * 57.29578
         }
+    }
 
-        Item {
-            id: tip
-            y: bone.height - bone.width
-            width: bone.width
-            height: bone.width
+    Repeater {
+        model: 7
+
+        Rectangle {
+            required property int index
+            readonly property real age: fig.burst === 0 ? 9 : (Companions.frame, Companions.world.t + Companions.owed - fig.burst)
+            readonly property real side: (index - 3) / 3
+
+            visible: age < 0.6
+            width: fig.u * (0.12 + 0.3 * Math.min(1, age * 2)) * (1 - Math.abs(side) * 0.35)
+            height: width
+            radius: width / 2
+            x: fig.burstX - fig.x + side * fig.u * (0.3 + 1.3 * Math.min(1, age * 2.4)) - width / 2
+            y: fig.height - height * 0.6 - fig.u * 0.35 * age * (1 - Math.abs(side))
+            color: "#cfc4b0"
+            opacity: Math.max(0, 0.55 - age)
         }
     }
 
@@ -123,7 +156,7 @@ Item {
         clip: true
 
         Image {
-            readonly property var strip: fig.sheet === null ? null : fig.sheet.poses[fig.mode] || fig.sheet.poses.stand
+            readonly property var strip: fig.sheet === null ? null : fig.sheet.poses[fig.mode] || fig.sheet.poses[fig.instead[fig.mode]] || fig.sheet.poses.stand
             readonly property real k: fig.sheet === null ? 1 : parent.height / fig.sheet.height
             source: fig.sheet === null || Companions.pack === null ? "" : "file://" + Companions.pack.dir + "/" + fig.sheet.file
             asynchronous: true
@@ -135,7 +168,7 @@ Item {
 
         transform: Scale {
             origin.x: fig.width / 2
-            xScale: fig.facing
+            xScale: fig.turn < 0 ? -1 : 1
         }
     }
 
@@ -151,118 +184,122 @@ Item {
 
     Item {
         id: body
-        visible: fig.sheet === null
+        visible: fig.sheet === null && fig.q.length > 0
         anchors.fill: parent
-        transform: Scale {
-            origin.x: fig.width / 2
-            origin.y: fig.height
-            xScale: fig.facing * fig.p.wide
-            yScale: fig.p.tall
+
+        Bone {
+            from: 1
+            to: 3
+            color: fig.far
+        }
+
+        Bone {
+            from: 3
+            to: 4
+            color: fig.far
+        }
+
+        Bone {
+            from: 0
+            to: 9
+            color: fig.far
+        }
+
+        Bone {
+            from: 9
+            to: 10
+            color: fig.far
+        }
+
+        Bone {
+            from: 0
+            to: 7
+        }
+
+        Bone {
+            from: 7
+            to: 8
+        }
+
+        Bone {
+            from: 0
+            to: 1
+        }
+
+        Head {
+            readonly property var neck: fig.q[1] || [0, 0]
+            readonly property var crown: fig.q[2] || [0, -1]
+            x: neck[0]
+            y: neck[1]
+            tip: Math.atan2(crown[0] - neck[0], neck[1] - crown[1]) * 57.29578
         }
 
         Item {
-            id: hip
-            x: body.width / 2
-            y: body.height - fig.u * (0.98 + fig.p.bob)
+            id: grip
+            readonly property var elbow: fig.q[5] || [0, 0]
+            readonly property var palm: fig.q[6] || [0, 1]
+            x: palm[0]
+            y: palm[1]
+            rotation: Math.atan2(palm[1] - elbow[1], palm[0] - elbow[0]) * 57.29578 - 90
 
-            Bone {
+            Rectangle {
+                visible: fig.tool
                 x: -width / 2
-                long: 0.42
-                turn: -fig.p.legR
-
-                Bone {
-                    long: 0.42
-                    turn: fig.p.shinR
-                }
-            }
-
-            Bone {
-                x: -width / 2
-                long: 0.42
-                turn: -fig.p.legL
-
-                Bone {
-                    long: 0.42
-                    turn: fig.p.shinL
-                }
-            }
-
-            Item {
-                rotation: fig.p.lean
-                transformOrigin: Item.TopLeft
-
-                Bone {
-                    x: -width / 2
-                    y: -fig.u * 0.6
-                    long: 0.33
-                    turn: fig.p.armL
-
-                    Bone {
-                        long: 0.33
-                        turn: fig.p.foreL
-                    }
-                }
+                y: -fig.u * 0.08
+                width: fig.u * 0.1
+                height: fig.u * 0.56
+                radius: width / 2
+                color: "#a78b5f"
+                antialiasing: true
 
                 Rectangle {
-                    x: -width / 2
-                    y: -fig.u * 0.72
-                    width: Math.max(2.5, fig.u * 0.115)
-                    height: fig.u * 0.78
-                    radius: width / 2
-                    color: fig.who ? fig.who.body : "gray"
+                    x: (parent.width - width) / 2
+                    y: fig.u * 0.44
+                    width: fig.u * 0.4
+                    height: fig.u * 0.16
+                    radius: height / 2
+                    color: "#5d6874"
                     antialiasing: true
                 }
-
-                Bone {
-                    x: -width / 2
-                    y: -fig.u * 0.6
-                    long: 0.33
-                    turn: fig.p.armR
-
-                    Bone {
-                        long: 0.33
-                        turn: fig.p.foreR
-
-                        Rectangle {
-                            visible: fig.p.tool
-                            x: -fig.u * 0.04
-                            width: fig.u * 0.1
-                            height: fig.u * 0.5
-                            radius: width / 2
-                            color: "#a78b5f"
-
-                            Rectangle {
-                                x: -fig.u * 0.1
-                                y: fig.u * 0.4
-                                width: fig.u * 0.3
-                                height: fig.u * 0.16
-                                radius: height / 2
-                                color: "#5d6874"
-                            }
-                        }
-
-                        Rectangle {
-                            visible: fig.load !== ""
-                            x: -fig.u * 0.2
-                            width: fig.u * 0.44
-                            height: width
-                            radius: width * 0.22
-                            color: fig.load === "reed" ? "#b9a55c" : fig.load === "clay" ? "#c98f6b" : fig.load === "slate" ? "#7d8894" : "#ffe7a0"
-                        }
-                    }
-                }
-
-                Head {
-                    y: -fig.u * 0.68
-                    rotation: fig.p.nod + fig.gaze
-                }
             }
+
+            Rectangle {
+                visible: fig.load !== ""
+                x: -width / 2
+                width: fig.u * 0.44
+                height: width
+                radius: width * 0.22
+                antialiasing: true
+                color: fig.load === "reed" ? "#b9a55c" : fig.load === "clay" ? "#c98f6b" : fig.load === "slate" ? "#7d8894" : "#ffe7a0"
+            }
+        }
+
+        Bone {
+            from: 1
+            to: 5
+        }
+
+        Bone {
+            from: 5
+            to: 6
         }
     }
 
     component Head: Item {
         id: head
 
+        property real tip: 0
+        transform: [
+            Translate {
+                y: -fig.u * 0.06
+            },
+            Scale {
+                xScale: fig.turn
+            },
+            Rotation {
+                angle: head.tip
+            }
+        ]
         readonly property string kind: fig.who ? fig.who.head : "sprout"
         readonly property color fill: fig.who ? fig.who.body : "gray"
         readonly property color trim: fig.who ? fig.who.trim : "white"
@@ -312,8 +349,8 @@ Item {
 
             Rectangle {
                 required property int index
-                readonly property bool shut: fig.mode === "sleep" || fig.mode === "out" || fig.mode === "petted" || fig.clock % 4.3 < 0.12
-                x: fig.u * (index === 0 ? -0.04 : 0.14)
+                readonly property bool shut: fig.mode === "sleep" || fig.mode === "out" || fig.mode === "laugh" || fig.mode === "petted" || fig.clock % 4.3 < 0.12
+                x: fig.u * (index === 0 ? 0 : 0.17)
                 y: fig.u * (shut ? -0.24 : -0.3)
                 width: Math.max(1.5, fig.u * 0.09)
                 height: shut ? Math.max(1, fig.u * 0.04) : width * 1.5
@@ -323,60 +360,22 @@ Item {
         }
     }
 
-    Rectangle {
-        visible: fig.emote !== "" && fig.speech === ""
+    Glyph {
+        visible: fig.emote !== ""
         anchors.horizontalCenter: parent.horizontalCenter
-        y: -height - fig.u * 0.1
-        width: fig.u * 0.8
-        height: width
-        radius: width / 2
-        color: "#f7f1e3"
-        border.width: 1
-        border.color: fig.ink
-
-        Glyph {
-            anchors.centerIn: parent
-            size: fig.u * 0.5
-            color: fig.emote === "heart" ? "#c4527a" : fig.ink
-            text: String.fromCodePoint(({
-                    heart: 0xF02D1,
-                    storm: 0xF0593,
-                    idea: 0xF0335,
-                    spark: 0xF04CE,
-                    sleep: 0xF04B2,
-                    dizzy: 0xF0453,
-                    alarm: 0xF0028,
-                    bonk: 0xF04CE
-                })[fig.emote] || 0xF02D1)
-        }
-    }
-
-    Rectangle {
-        id: bubble
-
-        readonly property real over: bubble.width / 2 - (fig.x + fig.width / 2)
-        readonly property real past: fig.x + fig.width / 2 + bubble.width / 2 - (fig.parent ? fig.parent.width : 0)
-
-        visible: fig.speech !== ""
-        x: fig.width / 2 - width / 2 + Math.max(0, over + 6) - Math.max(0, past + 6)
-        y: -height - fig.u * 0.12
-        width: line.implicitWidth + fig.u * 0.5
-        height: line.implicitHeight + fig.u * 0.24
-        radius: height / 2
-        color: "#f7f1e3"
-        border.width: 1
-        border.color: fig.ink
-
-        Text {
-            id: line
-            anchors.centerIn: parent
-            textFormat: Text.PlainText
-            text: fig.speech
-            color: "#2c2722"
-            font.family: Tokens.fontUi
-            font.pixelSize: Math.max(12, fig.u * 0.36)
-            font.weight: Font.DemiBold
-        }
+        y: -height - fig.u * (0.05 + 0.05 * Math.sin((Companions.frame, fig.clock) * 5))
+        size: fig.u * 0.55
+        color: fig.emote === "heart" ? "#e0688f" : fig.who ? fig.who.trim : "white"
+        text: String.fromCodePoint(({
+                heart: 0xF02D1,
+                storm: 0xF0593,
+                idea: 0xF0335,
+                spark: 0xF04CE,
+                sleep: 0xF04B2,
+                dizzy: 0xF0453,
+                alarm: 0xF0028,
+                bonk: 0xF04CE
+            })[fig.emote] || 0xF02D1)
     }
 
     MouseArea {
@@ -395,7 +394,7 @@ Item {
             hand.trail = hand.trail.concat([
                 {
                     x: at.x / fig.cell,
-                    y: (fig.ground - at.y) / fig.cell,
+                    y: -at.y / fig.cell,
                     t: Date.now()
                 }
             ]).slice(-5);
@@ -404,7 +403,7 @@ Item {
                 Companions.grab(fig.who.id);
             }
             if (hand.dragging)
-                Companions.carry(fig.who.id, at.x / fig.cell, (fig.ground - at.y) / fig.cell - 1.2);
+                Companions.carry(fig.who.id, at.x + fig.origin.x, at.y + fig.origin.y);
         }
 
         function drop(): void {
@@ -420,6 +419,7 @@ Item {
 
         anchors.fill: parent
         enabled: Companions.cfg.mouse
+        preventStealing: true
         hoverEnabled: true
         acceptedButtons: Qt.LeftButton | Qt.RightButton
         cursorShape: hand.dragging ? Qt.ClosedHandCursor : Qt.OpenHandCursor
