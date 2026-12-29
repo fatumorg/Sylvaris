@@ -4,6 +4,8 @@ All notable changes to Sylvaris are listed here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+## [1.12.0] - 2026-12-29
+
 ### Added
 
 - Quiet microphone apps for the island (`island.privacyIgnore`): apps listed there, such as OBS Studio with its replay buffer, never show as using the microphone, while their camera use still shows
@@ -581,7 +583,8 @@ The first official release, out of beta.
 - Relock a lock screen that is still closing and report locks that fail
 - Never prompt or hang on plugin clones and unfreeze settings once the file is gone
 
-[Unreleased]: https://github.com/fatumorg/Sylvaris/compare/v1.11.1...HEAD
+[Unreleased]: https://github.com/fatumorg/Sylvaris/compare/v1.12.0...HEAD
+[1.12.0]: https://github.com/fatumorg/Sylvaris/compare/v1.11.1...v1.12.0
 [1.11.1]: https://github.com/fatumorg/Sylvaris/compare/v1.11.0...v1.11.1
 [1.11.0]: https://github.com/fatumorg/Sylvaris/compare/v1.10.1...v1.11.0
 [1.10.1]: https://github.com/fatumorg/Sylvaris/compare/v1.10.0...v1.10.1
