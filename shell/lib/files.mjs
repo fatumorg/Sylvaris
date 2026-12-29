@@ -31,6 +31,7 @@ export const DEFAULT_FILES = {
     start: "~",
     confirmTrash: false,
     openArchives: true,
+    lockVaults: false,
     bookmarks: [],
     keys: {}
 }
@@ -75,6 +76,7 @@ export const GLYPH = {
     keyboard: g(0xF097B),
     alert: g(0xF05D6),
     lock: g(0xF0341),
+    unlocked: g(0xF033F),
     selectAll: g(0xF0486),
     clock: g(0xF0150),
     weight: g(0xF05A1)
@@ -93,6 +95,7 @@ export const FILE_ACTIONS = [
     { id: "search", label: "Filter this folder", keys: ["CTRL+F", "slash"] },
     { id: "newFolder", label: "New folder", keys: ["CTRL+SHIFT+N"] },
     { id: "newFile", label: "New empty file", keys: ["CTRL+ALT+N"] },
+    { id: "newVault", label: "New encrypted vault", keys: ["CTRL+ALT+E"] },
     { id: "rename", label: "Rename", keys: ["F2"] },
     { id: "copy", label: "Copy", keys: ["CTRL+C"] },
     { id: "cut", label: "Cut", keys: ["CTRL+X"] },
@@ -204,6 +207,7 @@ export function validateFiles(raw) {
         start: start === "" ? DEFAULT_FILES.start : start,
         confirmTrash: bool("confirmTrash"),
         openArchives: bool("openArchives"),
+        lockVaults: bool("lockVaults"),
         bookmarks: marks,
         keys: validateKeys(v.keys)
     })
@@ -762,7 +766,7 @@ export function sidebarOf(src) {
         }
     const deviceRows = [{ section: "devices", key: "/", label: "File system", path: "/", glyph: GLYPH.drive, own: false, removable: false }]
     for (const d of src.drives)
-        deviceRows.push({ section: "devices", key: d.id, label: d.label, path: d.path, glyph: d.locked ? GLYPH.lock : DRIVE_GLYPH[d.kind] || GLYPH.drive, own: false, removable: d.ejectable, drive: d })
+        deviceRows.push({ section: "devices", key: d.id, label: d.label, path: d.path, glyph: d.locked ? GLYPH.lock : d.vault && d.kind === "image" ? GLYPH.unlocked : DRIVE_GLYPH[d.kind] || GLYPH.drive, own: false, removable: d.ejectable, drive: d })
     deviceRows.push({ section: "devices", key: "trash", label: "Trash", path: src.trash, glyph: GLYPH.trash, own: false, removable: false })
     for (const r of inOrder(deviceRows, src.deviceOrder || []))
         out.push(r)

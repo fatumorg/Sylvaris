@@ -103,6 +103,7 @@ const ROWS = [
     {key: "files.thumbnails", title: "Previews", tab: "files", subtitle: "Pictures show themselves; videos and documents use the thumbnails other apps already made"},
     {key: "files.icons", title: "Icons", tab: "files", subtitle: "Sylvaris glyphs, or the icon theme you use", advanced: true},
     {key: "files.openArchives", title: "Open archives in SylArchive", tab: "files", subtitle: "Off opens them in your default archive app; Extract and Compress stay in the menu either way"},
+    {key: "files.lockVaults", title: "Lock vaults with the screen", tab: "files", subtitle: "Vault files and encrypted USB drives close when the screen locks; internal disks stay open", words: ["encrypt", "encryption", "luks", "veracrypt", "bitlocker"]},
     {key: "files.confirmTrash", title: "Ask before moving to the trash", tab: "files", subtitle: "Undo brings things back either way"},
     {key: "files.start", title: "Start in", tab: "files", subtitle: "The folder a new window opens, like ~ or ~/Downloads", advanced: true},
     {key: "files.bookmarks", title: "Bookmarks", tab: "files"},

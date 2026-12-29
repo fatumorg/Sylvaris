@@ -257,6 +257,7 @@
     "start": "~",
     "confirmTrash": false,
     "openArchives": true,
+    "lockVaults": false,
     "bookmarks": [],
     "keys": {}
   },

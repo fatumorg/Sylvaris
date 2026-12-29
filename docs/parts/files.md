@@ -28,6 +28,7 @@ Devices lists everything you can plug in or mount: USB sticks and disks, SD card
 
 - **Click** a drive to mount it and open it; a drive that is not mounted yet looks faded. Internal drives may ask for your password through the authentication prompt.
 - **Encrypted** drives show a lock. Clicking one asks for its passphrase, unlocks it, mounts it and opens it. The passphrase goes straight to udisks and is never stored or logged.
+- **BitLocker** drives take their password or their 48-digit recovery key. A startup PIN only works in Windows.
 - **Eject** (the button next to the drive, or right-click › Safely remove) leaves any tab inside it, unmounts it, locks it again if it was encrypted and powers the stick off, so it can be unplugged. Internal drives are only unmounted.
 - **Phones and cameras** (MTP, PTP and iPhones) and shares mounted through GNOME's gvfs show up as well, and mount on click.
 
@@ -70,6 +71,18 @@ Turn on **Do the same for every other clash** (or press A) to answer once: it co
 Files dragged out of SylArchive are unpacked in the background; dropping them before that finishes waits for them instead of failing.
 
 In the trash, Restore puts items back where they came from and Empty trash deletes everything for good.
+
+## Vaults
+
+A vault is one encrypted file that opens like a drive. Double-click a `.luks`, `.hc` (VeraCrypt) or `.tc` (TrueCrypt) file, type its passphrase, and it shows up under Devices with an open lock.
+
+- **New encrypted vault** (Ctrl+Alt+E, or right-click an empty spot) makes a LUKS2 vault of 256 MB to 20 GB. It takes its full size right away and opens on Linux only; for a vault that also opens on Windows, make one in VeraCrypt.
+- **Lock** (right-click it in the sidebar) closes a vault or an encrypted drive without powering a stick off. `sylvaris files lock` closes every open vault file and encrypted USB drive at once, and internal disks stay open.
+- **Lock vaults with the screen** in SylSettings › Files does the same whenever SylLock starts. A vault with files in use stays open and a notification says so.
+- **Change passphrase** (right-click) works on LUKS vaults and drives. Disks that unlock together at startup need the same new passphrase each.
+- **Erase and encrypt** (right-click a USB drive or SD card) wipes the whole drive and encrypts it with LUKS2. You type the drive's name first, and internal disks are never offered.
+
+Nobody can recover a lost passphrase. VeraCrypt files need an empty `/etc/udisks2/tcrypt.conf` before udisks starts; on NixOS, `programs.sylvaris.vaults.enable` adds it. New vaults and passphrase changes need python3 with PyGObject.
 
 ## Archives
 
@@ -139,6 +152,7 @@ It also makes SylFiles answer "Show in folder" from other apps such as Firefox (
 | `files.start` | `"~"` | the folder a new window opens |
 | `files.confirmTrash` | `false` | ask before moving to the trash |
 | `files.openArchives` | `true` | open archives in SylArchive instead of your default archive app |
+| `files.lockVaults` | `false` | lock vault files and encrypted USB drives when the screen locks |
 | `files.bookmarks` | `[]` | bookmarked folders, like `"~/Code"` |
 | `files.keys` | `{}` | your own keys, see above |
 
@@ -157,6 +171,8 @@ sylvaris files clash merge all  # answer the name clash: merge, replace, skip, k
 sylvaris files drives           # every drive SylFiles sees
 sylvaris files mount KINGSTON   # by label or device, then open it
 sylvaris files eject KINGSTON
+sylvaris files unlock ~/Documents/Taxes.luks
+sylvaris files lock
 sylvaris files state
 sylvaris files close
 sylvaris set parts.files false

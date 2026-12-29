@@ -1205,6 +1205,13 @@ ShellRoot {
                 picking: out => root.picker().picking(String(out || "")),
                 picker: () => root.picker().state(),
                 mount: (...n) => root.need("files").current.driveVerb("open", n.join(" ")),
+                unlock: (...n) => root.need("files").current.unlockAny(n.join(" ")),
+                lock: (...n) => {
+                    if (n.length > 0)
+                        root.need("files").current.driveVerb("lock", n.join(" "));
+                    else
+                        Vaults.lockAll();
+                },
                 eject: (...n) => root.need("files").current.driveVerb("eject", n.join(" ")),
                 clash: (...w) => root.need("files").current.clashCommand(w),
                 window: (...p) => root.need("files").newWindow(p.join(" ")),
@@ -1530,6 +1537,15 @@ ShellRoot {
         target: Tokens
         property: "springiness"
         value: Settings.values.motion.springiness
+    }
+
+    Connections {
+        target: root.on("files") && Settings.values.files.lockVaults ? root.part("lock") : null
+
+        function onLockedChanged(): void {
+            if (root.part("lock").locked)
+                Vaults.lockAll();
+        }
     }
 
     Binding {

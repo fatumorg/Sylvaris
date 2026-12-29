@@ -10,6 +10,10 @@ export const GIO_LIST = ["gio", "mount", "-l", "-i"]
 const HIDDEN_PARTS = ["c12a7328-f81f-11d2-ba4b-00a0c93ec93b", "e3c9e316-0b5c-4db8-817d-f92df00215ae", "de94bba4-06d1-4d40-a16a-bfd50179d6ac", "21686148-6449-6e6f-744e-656564454649", "0xef", "0x27"]
 const NOT_MOUNTABLE = ["swap", "LVM2_member", "linux_raid_member", "zfs_member", "squashfs", "erofs"]
 const LOCKED = ["crypto_LUKS", "BitLocker"]
+const VAULTS = { crypto_LUKS: "LUKS", BitLocker: "BitLocker" }
+const VAULT_FILE = /\.(hc|tc|luks)$/i
+export const VAULT_SIZES = [{ key: "256", label: "256 MB" }, { key: "1024", label: "1 GB" }, { key: "5120", label: "5 GB" }, { key: "20480", label: "20 GB" }]
+export const PASS_MIN = 12
 const SYSTEM = ["/", "/home", "/tmp", "/opt", "/srv", "/root"]
 const SYSTEM_TREES = ["/boot", "/efi", "/nix", "/var", "/usr", "/etc", "/snap", "/persist", "/gnu", "/sysroot"]
 const FS_NAMES = { vfat: "FAT", exfat: "exFAT", ntfs: "NTFS", ntfs3: "NTFS", ext2: "ext2", ext3: "ext3", ext4: "ext4", btrfs: "Btrfs", xfs: "XFS", f2fs: "F2FS", iso9660: "ISO 9660", udf: "UDF", hfsplus: "HFS+", apfs: "APFS" }
@@ -29,7 +33,7 @@ function driveSize(bytes) {
 }
 
 function row(extra) {
-    return Object.assign({ id: "", label: "", detail: "", kind: "disk", via: "udisks", mounted: false, path: "", locked: false, ejectable: false, drive: "", crypt: "" }, extra)
+    return Object.assign({ id: "", label: "", detail: "", kind: "disk", via: "udisks", mounted: false, path: "", locked: false, ejectable: false, drive: "", crypt: "", vault: "", wipe: null }, extra)
 }
 
 function mountsOf(node) {
@@ -74,30 +78,31 @@ export function blockDrives(text) {
         return []
     }
     const out = []
-    const walk = (node, disk, crypt) => {
+    const walk = (node, disk, crypt, vault) => {
         const kind = kindOfDisk(disk)
         const removable = kind !== "disk"
         const mounts = mountsOf(node)
-        if (node.type === "loop" && !mounts.some(m => m.startsWith("/run/media/") || m.startsWith("/media/") || m.startsWith("/mnt/")))
+        const kids = Array.isArray(node.children) ? node.children : []
+        const open = kids.filter(k => k.type === "crypt")
+        if (node.type === "loop" && open.length === 0 && !mounts.some(m => m.startsWith("/run/media/") || m.startsWith("/media/") || m.startsWith("/mnt/")))
             return
         if (String(node.name || "").startsWith("zram") || mounts.some(isSystem))
             return
         if (HIDDEN_PARTS.indexOf(String(node.parttype || "").toLowerCase()) >= 0)
             return
-        const kids = Array.isArray(node.children) ? node.children : []
+        const wipe = disk.tran === "usb" || String(disk.name || "").startsWith("mmcblk") ? { path: disk.path, size: Number(disk.size) || 0, model: String(disk.model || "").trim() } : null
+        if (open.length > 0) {
+            for (const k of open)
+                walk(k, disk, node.path, VAULTS[node.fstype] || "VeraCrypt")
+            return
+        }
         if (LOCKED.indexOf(node.fstype) >= 0) {
-            const open = kids.filter(k => k.type === "crypt")
-            if (open.length > 0) {
-                for (const k of open)
-                    walk(k, disk, node.path)
-                return
-            }
-            out.push(row({ id: node.path, label: labelOf(node, disk, removable, "encrypted volume"), detail: "Locked · " + driveSize(node.size), kind: kind, locked: true, ejectable: removable && kind !== "optical", drive: kind === "usb" || kind === "card" ? disk.path : "" }))
+            out.push(row({ id: node.path, label: labelOf(node, disk, removable, "encrypted volume"), detail: "Locked · " + driveSize(node.size), kind: kind, locked: true, ejectable: removable && kind !== "optical", drive: kind === "usb" || kind === "card" ? disk.path : "", vault: VAULTS[node.fstype], wipe: wipe }))
             return
         }
         if (kids.length > 0) {
             for (const k of kids)
-                walk(k, disk, crypt)
+                walk(k, disk, crypt, vault)
             return
         }
         if (!node.fstype || NOT_MOUNTABLE.indexOf(node.fstype) >= 0)
@@ -111,11 +116,13 @@ export function blockDrives(text) {
             path: mounts.length > 0 ? mounts[0] : "",
             ejectable: removable,
             drive: kind === "usb" || kind === "card" ? disk.path : "",
-            crypt: crypt
+            crypt: crypt,
+            vault: vault,
+            wipe: wipe
         }))
     }
     for (const d of (data && Array.isArray(data.blockdevices)) ? data.blockdevices : [])
-        walk(d, d, "")
+        walk(d, d, "", "")
     return out
 }
 
@@ -196,12 +203,15 @@ export function driveError(text) {
         return "You are not allowed to mount it"
     if (/DeviceBusy|target is busy/i.test(t))
         return "Something is still using it; close the files and apps on it first"
-    if (/passphrase|No key available/i.test(t))
+    if (/is not an encrypted device/i.test(t))
+        return "This is not a vault udisks can open; VeraCrypt files need an empty /etc/udisks2/tcrypt.conf and a restart of udisks2"
+    if (/passphrase|No key available|Failed to load device's parameters: Operation not permitted/i.test(t))
         return "Wrong passphrase"
     if (/wrong fs type|unknown filesystem|UnknownFilesystem/i.test(t))
         return "Linux cannot read this file system"
     const last = t.split("\n").filter(l => l.trim() !== "").pop()
-    return last.slice(last.lastIndexOf(": ") + 2).replace(/\.$/, "").trim().slice(0, 140) || "It did not work"
+    const cut = last.lastIndexOf(": ")
+    return last.slice(cut < 0 ? 0 : cut + 2).replace(/\.$/, "").trim().slice(0, 140) || "It did not work"
 }
 
 export function localPath(text) {
@@ -222,6 +232,57 @@ export function driveCommand(d, verb, all) {
         return ["udisksctl", "mount", "-b", d.id]
     if (verb === "unlock")
         return ["udisksctl", "unlock", "-b", d.id, "--key-file", "/dev/stdin"]
+    if (verb === "lock")
+        return ["sh", "-c", EJECT, "sh"].concat(lockArgs(d))
     const others = (all || []).some(r => r.drive !== "" && r.drive === d.drive && r.id !== d.id && r.mounted)
-    return ["sh", "-c", EJECT, "sh", d.mounted ? d.id : "", d.crypt, others ? "" : d.drive, d.kind === "image" ? d.id : ""]
+    return ["sh", "-c", EJECT, "sh", d.mounted ? d.id : "", d.crypt, others ? "" : d.drive, d.kind === "image" ? d.crypt || d.id : ""]
+}
+
+function lockArgs(d) {
+    return [d.mounted ? d.id : "", d.crypt, "", d.kind === "image" ? d.crypt : ""]
+}
+
+const LOCK_ALL = "bad=0; while [ $# -gt 0 ]; do sh -c \"$SYL_LOCK\" sh \"$1\" \"$2\" \"$3\" \"$4\" || bad=1; shift 4; done; exit $bad"
+
+export function openVaults(all) {
+    return (all || []).filter(d => d.crypt !== "" && d.kind !== "disk")
+}
+
+export function lockAllCommand(all) {
+    const list = openVaults(all)
+    return list.length === 0 ? [] : ["env", "SYL_LOCK=" + EJECT, "sh", "-c", LOCK_ALL, "sh"].concat(...list.map(lockArgs))
+}
+
+export function isVaultFile(name) {
+    return VAULT_FILE.test(String(name || ""))
+}
+
+export function recoveryKey(text) {
+    const digits = String(text || "").replace(/[\s-]/g, "")
+    return /^\d{48}$/.test(digits) ? digits.match(/\d{6}/g).join("-") : String(text || "")
+}
+
+export function vaultName(text, taken) {
+    const name = String(text || "").trim().replace(/\.luks$/i, "")
+    if (name === "" || name.startsWith(".") || /[\/\x00-\x1f]/.test(name))
+        return { name: "", error: "Type a name without a slash" }
+    const file = name + ".luks"
+    return (taken || []).indexOf(file) >= 0 ? { name: "", error: "“" + file + "” is already here" } : { name: file, error: "" }
+}
+
+export function vaultLabel(text) {
+    let out = ""
+    for (const c of String(text || "").replace(/\.luks$/i, "").replace(/[^\w .-]/g, "").trim())
+        out = (out + c).length <= 16 ? out + c : out
+    return out.trim() || "Vault"
+}
+
+export function passProblem(pass, again) {
+    if (pass.length < PASS_MIN)
+        return "Use at least " + PASS_MIN + " characters"
+    return pass === again ? "" : "The passphrases are not the same"
+}
+
+export function vaultCommand(helper, verb, args) {
+    return ["python3", helper, verb].concat(args)
 }

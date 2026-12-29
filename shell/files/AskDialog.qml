@@ -11,6 +11,7 @@ FocusScope {
     readonly property bool open: ask.spec !== null
     readonly property bool busy: ask.open && ask.spec.busy === true
     readonly property var choices: ask.open && ask.spec.choices ? ask.spec.choices : []
+    readonly property var more: ask.open && ask.spec.more ? ask.spec.more : []
     property string choice: ""
 
     visible: card.opacity > 0
@@ -28,9 +29,16 @@ FocusScope {
         }
     }
 
+    function typed(): var {
+        const out = [];
+        for (let i = 0; i < extras.count; i++)
+            out.push(extras.itemAt(i).text);
+        return out;
+    }
+
     function submit(): void {
         if (ask.open && !ask.busy)
-            ask.files.answer(field.text, ask.choice);
+            ask.files.answer(field.text, ask.choice, ask.typed());
     }
 
     Keys.onEscapePressed: ask.files.cancelAsk()
@@ -134,6 +142,21 @@ FocusScope {
                 opacity: ask.busy ? 0.6 : 1
             }
 
+            Repeater {
+                id: extras
+                model: ask.more.length
+
+                delegate: TextBox {
+                    required property int index
+                    readonly property var spec: ask.more[index] || ({})
+                    width: body.width
+                    password: spec.password === true
+                    placeholder: spec.placeholder || ""
+                    enabled: !ask.busy
+                    opacity: ask.busy ? 0.6 : 1
+                }
+            }
+
             Segmented {
                 visible: ask.choices.length > 0
                 width: parent.width
@@ -164,7 +187,8 @@ FocusScope {
 
                 PillButton {
                     label: ask.busy ? "Working…" : ask.open ? ask.spec.button : ""
-                    primary: true
+                    primary: !ask.open || ask.spec.danger !== true
+                    danger: ask.open && ask.spec.danger === true
                     enabled: !ask.busy && field.text.trim() !== ""
                     onClicked: ask.submit()
                 }

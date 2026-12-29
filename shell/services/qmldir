@@ -30,5 +30,6 @@ singleton Sync 1.0 Sync.qml
 singleton Theme 1.0 Theme.qml
 singleton ThemePreview 1.0 ThemePreview.qml
 singleton Toggles 1.0 Toggles.qml
+singleton Vaults 1.0 Vaults.qml
 singleton VirtualDisplay 1.0 VirtualDisplay.qml
 singleton Weather 1.0 Weather.qml

@@ -66,6 +66,13 @@ FocusScope {
             const d = f.driveOf(menu.at.drive);
             if (d === null)
                 return [];
+            const vault = d.vault === "LUKS" ? [menu.item("Change passphrase…", F.GLYPH.keyboard, "", {
+                        run: () => f.askPassphrase(d)
+                    })] : [];
+            const wipe = d.wipe && f.chooser === null ? [sep, menu.item("Erase and encrypt…", F.GLYPH.alert, "", {
+                        danger: true,
+                        run: () => f.askEncrypt(d)
+                    })] : [];
             const out = d.locked ? [menu.item("Unlock…", F.GLYPH.lock, "", {
                         run: () => f.openDrive(d, false)
                     })] : [menu.item(d.mounted ? "Open" : "Mount and open", F.GLYPH.folderOpen, "", {
@@ -73,11 +80,15 @@ FocusScope {
                     }), menu.item("Open in a new tab", F.GLYPH.newTab, "", {
                         run: () => f.openDrive(d, true)
                     })];
-            if (!d.locked && (d.mounted || d.drive !== ""))
+            if (d.crypt !== "")
+                out.push(menu.item("Lock", F.GLYPH.lock, "", {
+                    run: () => f.lockDrive(d)
+                }));
+            if (d.drive !== "" || d.mounted && d.crypt === "")
                 out.push(sep, menu.item(d.drive !== "" ? "Safely remove" : "Unmount", F.GLYPH.eject, "", {
                     run: () => f.ejectDrive(d)
                 }));
-            return out;
+            return out.concat(vault, wipe);
         }
         const name = menu.at.name;
         const one = f.selected.length === 1 ? f.entryOf(f.selected[0]) : null;
@@ -107,6 +118,8 @@ FocusScope {
                     enabled: f.problem === ""
                 }), menu.item("New empty file", F.GLYPH.newFile, "newFile", {
                     enabled: f.problem === ""
+                }), menu.item("New encrypted vault…", F.GLYPH.lock, "newVault", {
+                    enabled: f.problem === "" && f.chooser === null
                 }), menu.item("Paste", F.GLYPH.paste, "paste", {
                     enabled: f.problem === ""
                 }), sep, menu.item("Select all", F.GLYPH.selectAll, "selectAll", {

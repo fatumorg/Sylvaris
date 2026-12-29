@@ -23,7 +23,8 @@ def mounted(path):
 
 
 vault = [dev("luks-vault", "crypt", 64000000000, "ext4", "Vault", path="/dev/mapper/luks-vault", mounts=mounted("/dev/mapper/luks-vault"))] if state["unlocked"] else []
-disks = [
+safe = [dev("loop7", "loop", 500000000, children=[dev("tcrypt-7", "crypt", 500000000, "exfat", "SAFE", path="/dev/dm-7", mounts=mounted("/dev/dm-7"))])] if state.get("loop") and state.get("open") else []
+disks = safe + [
     dev("zram0", "disk", 8000000000, mounts=["[SWAP]"]),
     dev("vda", "disk", 256000000000, tran="virtio", children=[
         dev("vda1", "part", 255000000000, "ext4", mounts=["/"]),

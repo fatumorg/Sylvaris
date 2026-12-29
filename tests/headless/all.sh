@@ -25,7 +25,7 @@ for steps in "$here"/*.steps; do
     if [ "$name" = temp ]; then
         extra=(env PATH="$here/fake-tempinfo:$PATH")
     fi
-    if [ "$name" = files-drives ]; then
+    if [ "$name" = files-drives ] || [[ "$name" = files-vault* ]]; then
         extra=(env PATH="$here/fake-drives:$PATH")
     fi
     if [ "$name" = keybinds-sync ] || [ "$name" = island-reply ] || [ "$name" = remote-text ] || [ "$name" = files-identity ] || [ "$name" = performance-auto ]; then

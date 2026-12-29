@@ -22,6 +22,7 @@ Scope {
     readonly property string configHome: Stack.env("XDG_CONFIG_HOME") || root.home + "/.config"
     readonly property string trashPath: root.dataHome + "/Trash/files"
     readonly property string helper: Stack.shellDir + "/helpers/files.py"
+    readonly property string vaultHelper: Stack.shellDir + "/helpers/vault.py"
     readonly property string archiveHelper: Stack.shellDir + "/helpers/archive.py"
     readonly property var packing: Settings.values.archive
     readonly property bool archiveOn: Settings.values.parts.archive === true
@@ -522,6 +523,8 @@ Scope {
             root.say("Restore it first to open it", false);
         } else if (root.cfg.openArchives && root.archiveOn && A.isArchive(name)) {
             root.openArchive(p);
+        } else if (D.isVaultFile(name)) {
+            root.askVault(p, inTab);
         } else {
             Stack.execDetached(["gio", "open", p]);
         }
@@ -958,11 +961,11 @@ Scope {
                 id: d.id,
                 tab: inTab,
                 title: "Unlock “" + d.label + "”",
-                text: "It is encrypted. Type its passphrase to open it.",
+                text: d.vault === "BitLocker" ? "BitLocker protects it. Type its password or its 48-digit recovery key; a startup PIN does not work here." : "It is encrypted. Type its passphrase to open it.",
                 glyph: F.GLYPH.lock,
                 password: true,
                 value: "",
-                placeholder: "Passphrase",
+                placeholder: d.vault === "BitLocker" ? "Password or recovery key" : "Passphrase",
                 button: "Unlock",
                 error: "",
                 busy: false
@@ -981,6 +984,8 @@ Scope {
             throw new Error("no drive called " + key + "; one of " + root.drives.map(x => x.label).join(", "));
         if (verb === "eject")
             root.ejectDrive(d);
+        else if (verb === "lock")
+            root.lockDrive(d);
         else
             root.openDrive(d, false);
     }
@@ -1007,12 +1012,170 @@ Scope {
         root.runDrive(d, "eject", "", "");
     }
 
-    function runDrive(d: var, verb: string, then: string, secret: string): void {
-        if (driveOp.running) {
-            root.say("Wait a moment, a drive is still busy", false);
+    function lockDrive(d: var): void {
+        if (d.crypt === "") {
+            root.say("“" + d.label + "” is not an open vault", false);
             return;
         }
-        const cmd = D.driveCommand(d, verb, root.drives);
+        if (d.path !== "")
+            root.leave(d.path);
+        root.runDrive(d, "lock", "", "");
+    }
+
+    function askVault(path: string, inTab: bool): void {
+        root.asking = {
+            kind: "vault",
+            path: path,
+            tab: inTab,
+            title: "Unlock “" + F.nameOf(path) + "”",
+            text: "It is an encrypted vault. Type its passphrase to open it.",
+            glyph: F.GLYPH.lock,
+            password: true,
+            value: "",
+            placeholder: "Passphrase",
+            button: "Unlock",
+            error: "",
+            busy: false
+        };
+    }
+
+    function unlockAny(text: string): void {
+        if (!root.wanted)
+            throw new Error("SylFiles is not open; open it with: sylvaris files open");
+        const d = root.driveOf(text);
+        if (d !== null) {
+            root.openDrive(d, false);
+            return;
+        }
+        const p = F.expand(text, root.home, root.path);
+        if (p === "" || !D.isVaultFile(p))
+            throw new Error("usage: files unlock <drive, or a .luks, .hc or .tc file>");
+        root.askVault(p, false);
+    }
+
+    readonly property var twice: [
+        {
+            placeholder: "Passphrase, at least " + D.PASS_MIN + " characters",
+            password: true
+        },
+        {
+            placeholder: "The same passphrase again",
+            password: true
+        }
+    ]
+
+    function askNewVault(): void {
+        if (root.inTrash || root.problem !== "" || root.chooser !== null)
+            return;
+        root.asking = {
+            kind: "newVault",
+            folder: root.path,
+            title: "New encrypted vault",
+            text: "A vault is one file that opens like a drive. It takes its full size right away and opens on Linux. Nobody can recover a lost passphrase.",
+            glyph: F.GLYPH.lock,
+            password: false,
+            value: "Vault",
+            placeholder: "Name",
+            more: root.twice,
+            choices: D.VAULT_SIZES,
+            choice: "1024",
+            button: "Create",
+            error: "",
+            busy: false
+        };
+    }
+
+    function askPassphrase(d: var): void {
+        root.asking = {
+            kind: "passphrase",
+            device: d.locked ? d.id : d.crypt,
+            title: "Change the passphrase of “" + d.label + "”",
+            text: d.kind === "disk" ? "If this disk unlocks at startup together with others, give them all the same new passphrase, or startup will ask for each one." : "The files stay as they are; only the passphrase changes.",
+            glyph: F.GLYPH.lock,
+            password: true,
+            value: "",
+            placeholder: "Current passphrase",
+            more: root.twice,
+            button: "Change",
+            error: "",
+            busy: false
+        };
+    }
+
+    function askEncrypt(d: var): void {
+        root.asking = {
+            kind: "encrypt",
+            wipe: d.wipe,
+            label: d.label,
+            title: "Erase and encrypt “" + d.label + "”",
+            text: "This deletes everything on the whole " + F.sizeText(d.wipe.size) + " drive" + (d.wipe.model !== "" ? " (" + d.wipe.model + ")" : "") + ", every partition included. It cannot be undone. Afterwards it opens on Linux only. Type “" + d.label + "” to go on.",
+            glyph: F.GLYPH.alert,
+            password: false,
+            value: "",
+            placeholder: d.label,
+            more: root.twice,
+            danger: true,
+            button: "Erase and encrypt",
+            error: "",
+            busy: false
+        };
+    }
+
+    function vaultOp(verb: string, args: var, then: string, secret: string): void {
+        root.asking = Object.assign({}, root.asking, {
+            busy: true,
+            error: ""
+        });
+        root.startDrive({
+            id: args[0],
+            label: F.nameOf(args[0]),
+            via: "vault"
+        }, verb, then, secret, D.vaultCommand(root.vaultHelper, verb, args));
+    }
+
+    function askFailed(text: string): void {
+        root.asking = Object.assign({}, root.asking, {
+            busy: false,
+            error: text
+        });
+    }
+
+    function answerVault(a: var, value: string, choice: string, more: var): bool {
+        if (a.kind === "vault") {
+            if (value !== "")
+                root.vaultOp("open", [a.path], a.tab ? "tab" : "open", value);
+            return true;
+        }
+        if (["newVault", "passphrase", "encrypt"].indexOf(a.kind) < 0)
+            return false;
+        const named = a.kind === "newVault" ? D.vaultName(value, a.folder === root.path ? root.allNames() : []) : null;
+        const wrong = named !== null ? named.error : a.kind === "encrypt" && value.trim() !== a.label.trim() ? "Type “" + a.label + "” exactly to erase it" : "";
+        const problem = wrong !== "" ? wrong : D.passProblem(more[0] || "", more[1] || "");
+        if (problem !== "")
+            root.askFailed(problem);
+        else if (a.kind === "newVault")
+            root.vaultOp("create", [F.joinPath(a.folder, named.name), choice, D.vaultLabel(named.name)], "open", more[0]);
+        else if (a.kind === "encrypt") {
+            for (const d of root.drives.filter(x => x.drive === a.wipe.path && x.path !== ""))
+                root.leave(d.path);
+            root.vaultOp("encrypt", [a.wipe.path, String(a.wipe.size), a.wipe.model, D.vaultLabel(a.label)], "open", more[0]);
+        } else
+            root.vaultOp("passphrase", [a.device], "", JSON.stringify([value, more[0]]));
+        return true;
+    }
+
+    function runDrive(d: var, verb: string, then: string, secret: string): void {
+        root.startDrive(d, verb, then, secret, D.driveCommand(d, verb, root.drives));
+    }
+
+    function startDrive(d: var, verb: string, then: string, secret: string, cmd: var): void {
+        if (driveOp.running) {
+            if (root.asking !== null && root.asking.busy)
+                root.askFailed("Wait a moment, a drive is still busy");
+            else
+                root.say("Wait a moment, a drive is still busy", false);
+            return;
+        }
         if (cmd.length === 0) {
             root.say("Sylvaris cannot do that with “" + d.label + "”", false);
             return;
@@ -1023,17 +1186,14 @@ Scope {
         driveOp.then = then;
         driveOp.secret = secret;
         driveOp.began = false;
-        driveOp.stdinEnabled = verb === "unlock";
+        driveOp.stdinEnabled = secret !== "";
         driveOp.command = cmd;
         driveOp.running = true;
     }
 
     function driveFailed(text: string): void {
-        if (driveOp.verb === "unlock" && root.asking !== null)
-            root.asking = Object.assign({}, root.asking, {
-                busy: false,
-                error: text
-            });
+        if ((driveOp.verb === "unlock" || driveOp.drive.via === "vault") && root.asking !== null && root.asking.busy)
+            root.askFailed(text);
         else
             root.say(text, false);
     }
@@ -1049,7 +1209,19 @@ Scope {
             root.scanDrives();
             return;
         }
-        if (verb === "unlock") {
+        if (d.via === "vault") {
+            if (root.asking !== null && root.asking.busy)
+                root.asking = null;
+            const p = D.localPath(out);
+            if (p === "")
+                root.say(verb === "passphrase" ? "The passphrase is changed" : "It is encrypted; click it in the sidebar to open it", false);
+            else if (then === "tab")
+                root.newTab(p);
+            else
+                root.go(p);
+        } else if (verb === "lock") {
+            root.say("“" + d.label + "” is locked", false);
+        } else if (verb === "unlock") {
             root.asking = null;
             root.driveNext = {
                 crypt: d.id,
@@ -1095,9 +1267,9 @@ Scope {
             driveRetry.restart();
     }
 
-    function answer(value: string, choice: string): void {
+    function answer(value: string, choice: string, more: var): void {
         const a = root.asking;
-        if (a === null || a.busy)
+        if (a === null || a.busy || root.answerVault(a, value, choice, more || []))
             return;
         if (a.kind === "compress") {
             const out = A.outName(value, choice);
@@ -1130,11 +1302,13 @@ Scope {
                 busy: true,
                 error: ""
             });
-            root.runDrive(d, "unlock", a.tab ? "tab" : "open", value);
+            root.runDrive(d, "unlock", a.tab ? "tab" : "open", d.vault === "BitLocker" ? D.recoveryKey(value) : value);
         }
     }
 
     function cancelAsk(): void {
+        if (root.asking !== null && root.asking.busy && ["newVault", "passphrase", "encrypt"].indexOf(root.asking.kind) >= 0)
+            return;
         root.asking = null;
         root.focusView();
     }
@@ -1194,6 +1368,7 @@ Scope {
             },
             newFolder: () => root.create(true),
             newFile: () => root.create(false),
+            newVault: () => root.askNewVault(),
             rename: () => {
                 if (root.selected.length === 1)
                     root.startRename(root.selected[0]);
@@ -1718,7 +1893,7 @@ Scope {
                         return;
                     driveOp.secret = "";
                     root.driveBusy = "";
-                    root.driveFailed(driveOp.drive.via === "gio" ? "Phones and shares need gvfs, for example services.gvfs.enable = true on NixOS" : driveOp.drive.via === "udisks" ? D.driveError("udisks daemon") : "Could not run " + driveOp.command[0]);
+                    root.driveFailed(driveOp.drive.via === "gio" ? "Phones and shares need gvfs, for example services.gvfs.enable = true on NixOS" : driveOp.drive.via === "vault" ? "Vaults need python3" : driveOp.drive.via === "udisks" ? D.driveError("udisks daemon") : "Could not run " + driveOp.command[0]);
                 });
         }
     }

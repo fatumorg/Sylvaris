@@ -276,6 +276,17 @@ Column {
         }
 
         SettingRow {
+            title: "Lock vaults with the screen"
+            key: "files.lockVaults"
+            subtitle: "Vault files and encrypted USB drives close when the screen locks; internal disks stay open"
+
+            Toggle {
+                checked: root.cfg.lockVaults
+                onToggled: v => Settings.put("files.lockVaults", v)
+            }
+        }
+
+        SettingRow {
             title: "Ask before moving to the trash"
             key: "files.confirmTrash"
             subtitle: "Undo brings things back either way"

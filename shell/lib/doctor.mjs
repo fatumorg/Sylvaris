@@ -22,7 +22,7 @@ export const PART_PACKAGES = {
     emoji: ["wtype"],
     island: ["wtype", "wl-clipboard", "libnotify"],
     viewer: ["wl-clipboard", "glib"],
-    files: ["wl-clipboard", "glib", "python", "udisks"],
+    files: ["libnotify", "util-linux", "wl-clipboard", "glib", "python", "udisks"],
     archive: ["libarchive", "_7zz", "python"],
     notes: [],
     top: ["python", "util-linux"],

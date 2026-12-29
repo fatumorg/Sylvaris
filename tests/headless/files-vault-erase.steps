@@ -1,0 +1,25 @@
+sleep 1.5
+syl files open ~
+sleep 3
+pointer move 77 556 mousedown 3 mouseup 3
+sleep 1.5
+pointer move 170 691 mousedown 1 mouseup 1
+sleep 1.5
+check sylvaris files state | grep -q '"asking":"encrypt"'
+bg wtype -k Shift_L -s 400 WINDOWS -k Tab long-enough-pass -k Tab long-enough-pass -k Return
+sleep 2.5
+check sylvaris files state | grep -q '"askError":"Type “KINGSTON” exactly to erase it"'
+shot files-vault-erase
+bg wtype -k Shift_L -s 400 -k Escape
+sleep 1.5
+check sylvaris files state | grep -q '"asking":""'
+pointer move 77 592 mousedown 3 mouseup 3
+sleep 1.5
+pointer move 180 687 mousedown 1 mouseup 1
+sleep 1.5
+check sylvaris files state | grep -q '"asking":"passphrase"'
+bg wtype -k Shift_L -s 400 old-passphrase -k Tab long-enough-pass -k Tab another-long-pass -k Return
+sleep 2.5
+check sylvaris files state | grep -q '"askError":"The passphrases are not the same"'
+shot files-vault-passphrase
+check test ! -e "$HOME/fake-drives.log"

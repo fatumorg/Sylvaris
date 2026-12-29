@@ -10,7 +10,7 @@ try:
         state = json.load(f)
 except OSError:
     state = {"mounted": {}, "unlocked": False, "gone": []}
-labels = {"/dev/sdb1": "KINGSTON", "/dev/nvme0n1p1": "Windows", "/dev/mapper/luks-vault": "Vault", "/dev/sr0": "Install disc"}
+labels = {"/dev/sdb1": "KINGSTON", "/dev/nvme0n1p1": "Windows", "/dev/mapper/luks-vault": "Vault", "/dev/sr0": "Install disc", "/dev/dm-7": "SAFE"}
 verb = sys.argv[1] if len(sys.argv) > 1 else ""
 args = sys.argv[2:]
 device = args[args.index("-b") + 1] if "-b" in args else ""
@@ -54,23 +54,28 @@ elif verb == "unmount":
     os.rename(state["mounted"].pop(device), os.path.join(home, ".stash", labels[device]))
     save()
     print("Unmounted %s." % device)
+elif verb == "loop-setup":
+    state["loop"] = args[args.index("-f") + 1]
+    save()
+    print("Mapped file %s as /dev/loop7." % state["loop"])
 elif verb == "unlock":
     key_file = args[args.index("--key-file") + 1] if "--key-file" in args else ""
     with open(key_file) as f:
         key = f.read()
     if key != "tulip-7":
         fail("Error unlocking %s: GDBus.Error:org.freedesktop.UDisks2.Error.Failed: Error unlocking %s: Failed to activate device: Incorrect passphrase." % (device, device))
-    state["unlocked"] = True
+    state["open" if device == "/dev/loop7" else "unlocked"] = True
     save()
-    print("Unlocked %s as /dev/dm-0." % device)
+    print("Unlocked %s as /dev/dm-%s." % (device, "7" if device == "/dev/loop7" else "0"))
 elif verb == "lock":
-    state["unlocked"] = False
+    state["open" if device == "/dev/loop7" else "unlocked"] = False
     save()
     print("Locked %s." % device)
 elif verb == "power-off":
     state["gone"].append(device)
     save()
 elif verb == "loop-delete":
-    pass
+    state["loop"] = ""
+    save()
 else:
     fail("Unknown command " + verb)

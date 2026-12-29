@@ -100,6 +100,8 @@ let
       glib
     ];
     files = [
+      libnotify
+      util-linux
       wl-clipboard
       glib
       python

@@ -6,7 +6,13 @@ All notable changes to Sylvaris are listed here. The format follows [Keep a Chan
 
 ### Added
 
+- Encryption in SylFiles: open LUKS, VeraCrypt and TrueCrypt vault files with a double click, make new encrypted vaults, lock them again, change LUKS passphrases, and erase and encrypt a USB drive or SD card. `sylvaris files lock` closes every open vault, and `files.lockVaults` does it when the screen locks
+- BitLocker drives open with their 48-digit recovery key typed with or without dashes
 - Desktop Companions, a built-in plugin: small folk who live on your desktop, gather materials, build together, make friends, argue and play tricks on their own. They sit on your windows and stay where you put them, follow your pointer and can be petted, fed, play-fought and thrown from one screen to another. They move with real weight, have a past and a settlement history of their own, and one key hides them all. Character packs work, and the world is saved between sessions
+
+### Fixed
+
+- Ejecting an encrypted disk image frees its loop device, and drives that VeraCrypt unlocked can be locked from SylFiles
 
 ## [1.11.1] - 2026-12-20
 

@@ -48,6 +48,7 @@ Rectangle {
         font.pixelSize: Tokens.bodySize
         echoMode: root.password ? TextInput.Password : TextInput.Normal
         clip: true
+        activeFocusOnTab: true
         onAccepted: root.accepted()
     }
 
