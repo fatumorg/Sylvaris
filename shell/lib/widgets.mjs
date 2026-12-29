@@ -76,7 +76,7 @@ export const TYPES = {
         ]
     },
     visualizer: {
-        label: "Visualizer", glyph: "music", sizes: sized([2, 1], [16, 6]), size: [4, 2], services: [],
+        label: "Visualizer", glyph: "music", sizes: sized([2, 1], [16, 6]), size: [4, 2], services: ["Equalizer"],
         defaults: { style: "bars", bars: 32, fps: 60, smoothing: 0.5, colour: "accent", glow: true },
         fields: [
             { key: "style", label: "Style", kind: "choice", choices: ["bars", "mirror", "wave", "radial", "dots"] },
@@ -655,8 +655,9 @@ export function shouldRestart(exits, now) {
 }
 
 export function cavaConfig(o) {
+    const input = typeof o.source === "string" && /^[A-Za-z0-9_.:-]+$/.test(o.source) ? ["[input]", "method = pipewire", "source = " + o.source + ".monitor", ""] : []
     return ["[general]", "bars = " + o.bars, "framerate = " + o.fps, "", "[smoothing]", "noise_reduction = " + Math.round(o.smoothing * 100), "",
-        "[output]", "method = raw", "raw_target = /dev/stdout", "data_format = ascii", "ascii_max_range = 1000", "bar_delimiter = 59", "frame_delimiter = 10", ""].join("\n")
+        ...input, "[output]", "method = raw", "raw_target = /dev/stdout", "data_format = ascii", "ascii_max_range = 1000", "bar_delimiter = 59", "frame_delimiter = 10", ""].join("\n")
 }
 
 export function parseBars(line, count) {

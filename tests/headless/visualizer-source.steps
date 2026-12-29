@@ -1,0 +1,12 @@
+sleep 1.5
+check pw-cli create-node adapter '{ factory.name=support.null-audio-sink node.name=hl_speakers media.class=Audio/Sink object.linger=true audio.position=[FL FR] }'
+sleep 1
+check id=$(pw-dump | jq '.[] | select(.info.props["node.name"]=="hl_speakers") | .id'); wpctl set-default "$id"
+sleep 1
+write sylvaris/settings.json {"version":1,"widgets":{"items":[]}}
+sleep 2
+syl widgets add visualizer
+sleep 2
+check kill -0 $SHELL_PID
+check grep -qx 'source = hl_speakers.monitor' "$XDG_RUNTIME_DIR"/sylvaris/cava-*.conf
+check grep -qx 'method = pipewire' "$XDG_RUNTIME_DIR"/sylvaris/cava-*.conf

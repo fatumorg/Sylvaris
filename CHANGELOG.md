@@ -15,6 +15,7 @@ All notable changes to Sylvaris are listed here. The format follows [Keep a Chan
 ### Fixed
 
 - Ejecting an encrypted disk image frees its loop device, and drives that VeraCrypt unlocked can be locked from SylFiles
+- The visualizer listens to the speakers or headphones you hear, so it moves for every app, including players like Cider that skip the equalizer, instead of staying flat on the equalizer's input
 
 ## [1.11.1] - 2026-12-20
 

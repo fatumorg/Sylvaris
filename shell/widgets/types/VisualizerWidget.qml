@@ -40,7 +40,8 @@ Item {
         command: ["sh", "-c", "mkdir -p \"$(dirname \"$2\")\" && printf '%s' \"$1\" > \"$2\" && exec cava -p \"$2\"", "sh", Wd.cavaConfig({
                 bars: root.count,
                 fps: root.o.fps || 60,
-                smoothing: root.o.smoothing === undefined ? 0.5 : root.o.smoothing
+                smoothing: root.o.smoothing === undefined ? 0.5 : root.o.smoothing,
+                source: Equalizer.hardwareDefault()
             }), root.conf]
         stdout: SplitParser {
             onRead: line => {

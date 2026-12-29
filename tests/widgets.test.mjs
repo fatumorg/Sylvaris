@@ -234,6 +234,9 @@ test("a terminal that keeps dying stops after three quick exits", () => {
 
 test("cava speaks raw ascii bars", () => {
     assert.match(cavaConfig({ bars: 3, fps: 60, smoothing: 0.5 }), /method = raw/)
+    assert.doesNotMatch(cavaConfig({ bars: 3, fps: 60, smoothing: 0.5 }), /\[input\]/)
+    assert.match(cavaConfig({ bars: 3, fps: 60, smoothing: 0.5, source: "bluez_output.74_3F_8E_90_8E_4B.1" }), /\[input\]\nmethod = pipewire\nsource = bluez_output\.74_3F_8E_90_8E_4B\.1\.monitor\n/)
+    assert.doesNotMatch(cavaConfig({ bars: 3, fps: 60, smoothing: 0.5, source: "x\n[output]" }), /\[input\]/)
     assert.deepEqual(parseBars("0;500;1000;", 3), [0, 0.5, 1])
     assert.equal(parseBars("0;500;", 3), null)
     assert.equal(parseBars("x;y;z;", 3), null)
