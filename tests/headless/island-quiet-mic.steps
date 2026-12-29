@@ -1,0 +1,18 @@
+sleep 1.5
+syl set parts.island true
+syl set island.media false
+sleep 2.5
+check pw-cli create-node adapter '{ factory.name=support.null-audio-sink node.name=alsa_input.test-mic node.description="Test mic" media.class=Audio/Source/Virtual audio.position=[MONO] object.linger=true }' > /dev/null
+sleep 1.5
+bg pw-record -P '{ application.name = "OBS Studio" application.process.binary = "obs" }' "$OUT/obs.wav" > "$OUT/obs.log" 2>&1 & echo $! > "$OUT/obs.pid"; wait
+wait sylvaris island | grep -q '"kind":"inuse","label":"OBS Studio · mic"'
+check sylvaris set island.privacyIgnore '["OBS Studio"]'
+sleep 1
+check ! sylvaris island | grep -q '"kind":"inuse"'
+syl settings open island
+sleep 1.5
+shot island-quiet-mic-settings
+check ! grep -E "IslandPage.qml:[0-9]+" "$OUT/shell.log"
+syl set island.privacyIgnore []
+wait sylvaris island | grep -q '"kind":"inuse","label":"OBS Studio · mic"'
+check kill $(cat "$OUT/obs.pid")

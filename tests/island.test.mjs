@@ -434,3 +434,13 @@ test("validateIsland keeps the cover colour", () => {
     assert.equal(validateIsland({ recolour: "tint" }).recolour, "tint")
     assert.equal(validateIsland({ recolour: "sepia" }).recolour, "off")
 })
+
+test("inUse leaves out the microphone of quiet apps but keeps their camera", () => {
+    const obsMic = { id: 1, owner: "OBS Studio", video: false, mic: true }
+    const obsCam = { id: 2, owner: "OBS Studio", video: true, mic: false }
+    const zoom = { id: 3, owner: "Zoom", video: false, mic: true }
+    assert.equal(inUse([obsMic], [], [], ["obs studio"]), null)
+    assert.deepEqual(inUse([obsMic, obsCam], [], [], ["OBS Studio"]), { apps: ["OBS Studio"], mic: false, camera: true })
+    assert.deepEqual(inUse([obsMic, zoom], [], [], ["OBS Studio"]), { apps: ["Zoom"], mic: true, camera: false })
+    assert.deepEqual(validateIsland({ privacyIgnore: [" OBS Studio ", "OBS Studio", 3, ""] }).privacyIgnore, ["OBS Studio"])
+})

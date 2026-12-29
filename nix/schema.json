@@ -227,7 +227,8 @@
     "look": "ink",
     "shape": "pill",
     "glow": true,
-    "recolour": "off"
+    "recolour": "off",
+    "privacyIgnore": []
   },
   "viewer": {
     "autoplay": true,

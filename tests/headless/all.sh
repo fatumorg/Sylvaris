@@ -31,7 +31,7 @@ for steps in "$here"/*.steps; do
     if [ "$name" = keybinds-sync ] || [ "$name" = island-reply ] || [ "$name" = remote-text ] || [ "$name" = files-identity ] || [ "$name" = performance-auto ]; then
         extra=(env SYLVARIS_DEMO=0)
     fi
-    if [ "$name" = island-voice ]; then
+    if [ "$name" = island-voice ] || [ "$name" = island-quiet-mic ]; then
         extra=(env SYLVARIS_DEMO=0 HL_PIPEWIRE=1)
     fi
     if [ "$name" = lock ]; then

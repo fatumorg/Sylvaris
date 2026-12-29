@@ -290,6 +290,7 @@ Explained in [island](../parts/island.md).
 | `island.shape` | `"pill"` |  |
 | `island.glow` | `true` |  |
 | `island.recolour` | `"off"` |  |
+| `island.privacyIgnore` | `[]` |  |
 
 ## viewer
 

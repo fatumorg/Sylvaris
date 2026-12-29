@@ -364,6 +364,26 @@ Column {
     }
 
     Card {
+        title: "Quiet microphone apps"
+        note: "Apps here never show as using the microphone, for example OBS Studio keeping a replay buffer. Their camera use still shows. Names are the ones the island shows, separated by commas; press Enter to save."
+
+        SettingRow {
+            title: "Quiet apps"
+            key: "island.privacyIgnore"
+            subtitle: "Every other app still shows when it uses the microphone"
+            last: true
+
+            TextBox {
+                id: quietBox
+                width: 320
+                text: root.cfg.privacyIgnore.join(", ")
+                placeholder: "OBS Studio"
+                onAccepted: Settings.put("island.privacyIgnore", quietBox.text.split(",").map(s => s.trim()).filter(s => s !== ""))
+            }
+        }
+    }
+
+    Card {
         title: "What it shows"
         note: "Recordings replace the separate recording pill. Messages, calls and notifications taken by the island skip the usual toasts; other critical ones still pop up. Apps are recognised from their notifications, including web apps in a browser. FaceTime has no Linux app, so only facetime.apple.com calls in a browser can show up."
 

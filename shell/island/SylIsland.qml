@@ -59,7 +59,7 @@ Scope {
                 }
             })))
     readonly property var voiceNow: I.voiceOf(root.streams)
-    readonly property var inuse: root.cfg.privacy ? I.inUse(root.streams, root.cameraUsers, root.session === null ? [] : root.session.ids) : null
+    readonly property var inuse: root.cfg.privacy ? I.inUse(root.streams, root.cameraUsers, root.session === null ? [] : root.session.ids, root.cfg.privacyIgnore) : null
     readonly property var screenInfo: Compositor.screenFor(Compositor.focusedName())
     readonly property var capture: root.peers.capture === undefined ? null : root.peers.capture
     readonly property bool recording: root.capture !== null && root.capture.recording

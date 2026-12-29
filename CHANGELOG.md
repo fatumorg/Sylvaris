@@ -6,6 +6,7 @@ All notable changes to Sylvaris are listed here. The format follows [Keep a Chan
 
 ### Added
 
+- Quiet microphone apps for the island (`island.privacyIgnore`): apps listed there, such as OBS Studio with its replay buffer, never show as using the microphone, while their camera use still shows
 - Encryption in SylFiles: open LUKS, VeraCrypt and TrueCrypt vault files with a double click, make new encrypted vaults, lock them again, change LUKS passphrases, and erase and encrypt a USB drive or SD card. `sylvaris files lock` closes every open vault, and `files.lockVaults` does it when the screen locks
 - BitLocker drives open with their 48-digit recovery key typed with or without dashes
 - A boot screen in the style of Sylvaris that asks for the passphrase of encrypted disks (`programs.sylvaris.bootScreen` on NixOS), and `programs.sylvaris.vaults` for VeraCrypt support in udisks
