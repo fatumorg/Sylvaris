@@ -47,6 +47,22 @@ in
 
     fileChooser.enable = lib.mkEnableOption "SylFiles as the open and save dialog of every app that asks the desktop portal, through xdg-desktop-portal-termfilechooser";
 
+    vaults.enable = lib.mkEnableOption "udisks with VeraCrypt support, so SylFiles can open VeraCrypt files and drives";
+
+    bootScreen = {
+      enable = lib.mkEnableOption "a boot screen in the style of Sylvaris that asks for the passphrase of encrypted disks, through Plymouth";
+
+      colors = lib.mkOption {
+        type = lib.types.attrsOf (lib.types.strMatching "#[0-9a-fA-F]{6}");
+        default = { };
+        example = {
+          base = "#16070d";
+          accent = "#9b1743";
+        };
+        description = "Colors of a Sylvaris theme: base, surface, text, textSoft, textDim, accent, accentHi and danger. The ones left out come from the default theme.";
+      };
+    };
+
     greeter = {
       enable = lib.mkEnableOption "SylGreet as the greetd login screen, running in sway on every screen";
 
@@ -131,6 +147,19 @@ in
       environment.sessionVariables = {
         GTK_USE_PORTAL = "1";
         GDK_DEBUG = "portals";
+      };
+    })
+    (lib.mkIf cfg.vaults.enable {
+      services.udisks2.enable = true;
+      environment.etc."udisks2/tcrypt.conf".text = "";
+    })
+    (lib.mkIf cfg.bootScreen.enable {
+      boot.plymouth = {
+        enable = true;
+        theme = "sylvaris";
+        themePackages = [ (pkgs.callPackage ./bootscreen.nix { inherit (cfg.bootScreen) colors; }) ];
+        font = "${pkgs.figtree}/share/fonts/opentype/Figtree-Regular.otf";
+        extraConfig = "UseSimpledrm=1";
       };
     })
     (lib.mkIf greet.enable {

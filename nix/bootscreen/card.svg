@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="224" viewBox="0 0 440 224">
+  <defs>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="@text@" stop-opacity="0.13"/>
+      <stop offset="0.35" stop-color="@text@" stop-opacity="0.05"/>
+      <stop offset="1" stop-color="@text@" stop-opacity="0.03"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="@text@" stop-opacity="0.42"/>
+      <stop offset="1" stop-color="@text@" stop-opacity="0.16"/>
+    </linearGradient>
+  </defs>
+  <rect x="0.5" y="0.5" width="439" height="223" rx="28" fill="@surface@" fill-opacity="0.72"/>
+  <rect x="0.5" y="0.5" width="439" height="223" rx="28" fill="url(#glass)" stroke="url(#rim)"/>
+  <path transform="translate(22 24)" fill="@accentHi@" d="M12 17a2 2 0 0 0 2-2a2 2 0 0 0-2-2a2 2 0 0 0-2 2a2 2 0 0 0 2 2m6-9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2h1V6a5 5 0 0 1 5-5a5 5 0 0 1 5 5v2zm-6-5a3 3 0 0 0-3 3v2h6V6a3 3 0 0 0-3-3"/>
+  <text x="54" y="43" font-family="@font@" font-size="18" font-weight="700" fill="@text@">Unlock your disks</text>
+  <text x="28" y="85" font-family="@font@" font-size="14" fill="@textSoft@">Type your passphrase to start up.</text>
+  <rect x="24.5" y="124.5" width="391" height="43" rx="16" fill="@base@" fill-opacity="0.45" stroke="@edge@"/>
+</svg>

@@ -19,6 +19,7 @@
           inherit sylstack;
           commit = self.shortRev or self.dirtyShortRev or "unknown";
         };
+        sylvaris-bootscreen = pkgs.callPackage ./nix/bootscreen.nix { };
         default = sylvaris;
       });
 
@@ -64,6 +65,11 @@
                 self.nixosModules.sylvaris
                 {
                   programs.sylvaris.fileChooser.enable = true;
+                  programs.sylvaris.vaults.enable = true;
+                  programs.sylvaris.bootScreen = {
+                    enable = true;
+                    colors.accent = "#9b1743";
+                  };
                   programs.sylvaris.greeter = {
                     enable = true;
                     user = "ada";
@@ -99,6 +105,10 @@
             grep -q "FileChooser=termfilechooser" ${cfg.environment.etc."xdg/xdg-desktop-portal/hyprland-portals.conf".source}
             grep -q "FileChooser=termfilechooser" ${cfg.environment.etc."xdg/xdg-desktop-portal/niri-portals.conf".source}
             test "${cfg.environment.sessionVariables.GTK_USE_PORTAL}" = 1
+            test -e ${cfg.environment.etc."udisks2/tcrypt.conf".source}
+            grep -q "^Theme=sylvaris$" ${cfg.environment.etc."plymouth/plymouthd.conf".source}
+            grep -q "^UseSimpledrm=1$" ${cfg.environment.etc."plymouth/plymouthd.conf".source}
+            test -s ${cfg.environment.etc."plymouth/themes".source}/sylvaris/card.png
             touch $out
           '';
 

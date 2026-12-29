@@ -82,6 +82,9 @@ imports = [ sylvaris.nixosModules.sylvaris ];
 | `programs.sylvaris.lock.enable` | `true` | adds the `sylvaris` PAM service that SylLock checks passwords with |
 | `programs.sylvaris.cameraSwitch.enable` | `false` | lets members of `users` switch USB cameras off and on, which `sylvaris privacy` uses |
 | `programs.sylvaris.fileChooser.enable` | `false` | makes [SylFiles](parts/files.md#open-and-save-dialogs) the open and save dialog of apps that go through the desktop portal |
+| `programs.sylvaris.vaults.enable` | `false` | turns on udisks with VeraCrypt support, so [SylFiles](parts/files.md#vaults) opens VeraCrypt files and drives |
+| `programs.sylvaris.bootScreen.enable` | `false` | asks for the passphrase of encrypted disks on a boot screen in the style of Sylvaris, through Plymouth |
+| `programs.sylvaris.bootScreen.colors` | `{}` | colors from one of your themes, such as `{ base = "#16070d"; accent = "#9b1743"; }` |
 | `programs.sylvaris.greeter.enable` | `false` | SylGreet as the greetd login screen, in sway on every screen |
 | `programs.sylvaris.greeter.user` | `""` | user picked on the first start; afterwards the last one who logged in |
 | `programs.sylvaris.greeter.session` | `""` | session file name, without `.desktop`, picked on the first start |
