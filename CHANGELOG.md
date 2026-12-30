@@ -7,6 +7,7 @@ All notable changes to Sylvaris are listed here. The format follows [Keep a Chan
 ### Added
 
 - The boot screen follows your theme: with SylGreet on, it takes the colors of the theme you last used (`programs.sylvaris.bootScreen.followTheme`)
+- SylCursor: change the cursor theme and size live from a panel or SylSettings, recolour any theme or let it follow your Sylvaris theme, add cursor themes and Windows cursor packs (also from SylFiles), shake the mouse to find the cursor, and show a ripple on clicks
 
 ### Fixed
 

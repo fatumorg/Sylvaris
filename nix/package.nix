@@ -30,6 +30,7 @@
   wf-recorder,
   ffmpeg,
   wtype,
+  dconf,
   cava,
   git,
   qt6,
@@ -119,6 +120,10 @@ let
       util-linux
     ];
     access = [ ];
+    cursor = [
+      python
+      dconf
+    ];
     keyboard = [ ];
     fatest = [ ];
     rgb = [ python ];

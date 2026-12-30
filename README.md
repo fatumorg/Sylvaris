@@ -91,6 +91,7 @@ nix run github:fatumorg/Sylvaris
       <b>SylLock</b> · <b>SylGreet</b> lock and login<br>
       <b>SylPolkit</b> password prompts<br>
       <b>SylAccessibility</b> zoom and filters<br>
+      <b>SylCursor</b> cursor themes, size and colours<br>
       <b>SylPlugins</b> your own widgets
     </td>
   </tr>

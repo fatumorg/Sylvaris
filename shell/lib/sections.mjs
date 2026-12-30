@@ -13,6 +13,7 @@ export const SECTIONS = [
     { key: "wallpaper", label: "Wallpaper", glyph: GLYPHS.image },
     { key: "widgets", label: "Widgets", glyph: GLYPHS.layers },
     { key: "motion", label: "Motion", glyph: GLYPHS.bolt },
+    { key: "cursor", label: "Cursor", glyph: GLYPHS.cursor },
     { key: "sync", label: "App colours", glyph: GLYPHS.sync },
     { key: "bar", label: "Bar", glyph: GLYPHS.grid },
     { key: "deck", label: "Deck", glyph: GLYPHS.pin },
@@ -44,7 +45,7 @@ export const SECTIONS = [
 ]
 
 export const HUBS = [
-    { key: "look", label: "Look", icon: GLYPHS.palette, tabs: ["look", "appearance", "wallpaper", "widgets", "motion", "sync"] },
+    { key: "look", label: "Look", icon: GLYPHS.palette, tabs: ["look", "appearance", "wallpaper", "widgets", "cursor", "motion", "sync"] },
     { key: "panels", label: "Panels", icon: GLYPHS.grid, tabs: ["bar", "deck", "center", "island", "notifications", "launcher", "switcher"] },
     { key: "apps", label: "Apps", icon: GLYPHS.apps, tabs: ["files", "archive", "viewer", "capture", "clip", "emoji", "notes", "top"] },
     { key: "time", label: "Clock & weather", icon: GLYPHS.clock, tabs: ["clock", "weather"] },

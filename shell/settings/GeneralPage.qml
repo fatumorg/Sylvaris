@@ -100,6 +100,11 @@ Column {
                     subtitle: "Where SylAccessibility opens"
                 },
                 {
+                    key: "cursor",
+                    title: "Cursor",
+                    subtitle: "Where SylCursor opens"
+                },
+                {
                     key: "diver",
                     title: "Diver",
                     subtitle: "Where the Diver planner opens"

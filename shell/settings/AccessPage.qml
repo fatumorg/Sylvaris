@@ -3,6 +3,7 @@ import qs
 import qs.services
 import qs.components
 import "../lib/access.mjs" as A
+import "../lib/cursor.mjs" as C
 import "../lib/icons.mjs" as Icons
 
 Column {
@@ -11,6 +12,7 @@ Column {
     property var access: null
     readonly property var tools: root.access !== null ? root.access.tools : ({})
     readonly property var cfg: Settings.shown.access
+    readonly property int pointer: C.sizeOf(Settings.shown)
     readonly property var can: A.supports(Compositor.name)
     readonly property var names: ({
             none: "Off",
@@ -78,7 +80,9 @@ Column {
         SettingRow {
             title: "Pointer size"
             key: "access.cursor"
-            subtitle: root.cfg.cursor === 0 ? "Left as your system sets it" : root.cfg.cursor + " px"
+            subtitle: !Cursors.enabled ? "Needs SylCursor" : root.pointer === 0 ? "Left as your system sets it" : root.pointer + " px"
+            enabled: Cursors.enabled
+            opacity: enabled ? 1 : 0.5
 
             Segmented {
                 width: 260
@@ -86,8 +90,8 @@ Column {
                             key: String(n),
                             label: n === 0 ? "System" : String(n)
                         }))
-                current: String(root.cfg.cursor)
-                onPicked: key => Settings.put("access.cursor", Number(key))
+                current: String(root.pointer)
+                onPicked: key => Cursors.resize(key)
             }
         }
 

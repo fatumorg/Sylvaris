@@ -439,6 +439,7 @@ Explained in [configuration](../configuration.md#where-panels-open).
 | `placement.emoji` | `"pointer"` | yes |
 | `placement.capture` | `"top-center"` | yes |
 | `placement.access` | `"top-center"` | yes |
+| `placement.cursor` | `"top-center"` | yes |
 | `placement.diver` | `"center"` | yes |
 | `placement.fatest` | `"top-right"` | yes |
 | `placement.rgb` | `"top-right"` | yes |
@@ -490,6 +491,20 @@ Explained in [access](../parts/access.md).
 | `access.filter` | `"none"` |  |
 | `access.text` | `1` |  |
 | `access.cursor` | `0` |  |
+
+## cursor
+
+Explained in [cursor](../parts/cursor.md).
+
+| Key | Default | Per screen |
+|---|---|:---:|
+| `cursor.theme` | `""` |  |
+| `cursor.size` | `0` |  |
+| `cursor.colors` | `"original"` |  |
+| `cursor.fill` | `"#000000"` |  |
+| `cursor.outline` | `"#ffffff"` |  |
+| `cursor.shake` | `false` |  |
+| `cursor.ripple` | `false` |  |
 
 ## keyboard
 
@@ -615,6 +630,7 @@ Explained in [configuration](../configuration.md#turning-parts-off).
 | `parts.notes` | `true` |  |
 | `parts.top` | `true` |  |
 | `parts.access` | `true` |  |
+| `parts.cursor` | `true` |  |
 | `parts.keyboard` | `false` |  |
 | `parts.plugins` | `true` |  |
 | `parts.sync` | `true` |  |

@@ -26,6 +26,7 @@ export const ACTIONS = [
     { id: "access toggle", label: "Accessibility" },
     { id: "access zoom in", label: "Zoom in" },
     { id: "access zoom out", label: "Zoom out" },
+    { id: "cursor toggle", label: "Cursor", part: "cursor" },
     { id: "keyboard toggle", label: "On-screen keyboard" },
     { id: "dnd toggle", label: "Do not disturb" },
     { id: "nightlight toggle", label: "Night light" },

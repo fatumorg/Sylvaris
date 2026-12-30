@@ -33,6 +33,7 @@ To show the version in fastfetch, add `{ "type": "command", "key": "DE", "text":
 
 | Part | Actions |
 |---|---|
+| `cursor` | `toggle` `open` `close` `theme <system\|name>` `size <system\|16..128>` `colors <original\|theme\|custom> [#fill] [#outline]` `import <path>` `reset` `state` |
 | `access` | `toggle` `open` `close` `zoom <in\|out\|1..5>` `filter <name>` `state` |
 | `audio` | `up [step]` `down [step]` `set <0..100>` `mute` |
 | `awake` | `toggle` `on` `off` `state`: see [Keep Awake](plugins/awake.md) |

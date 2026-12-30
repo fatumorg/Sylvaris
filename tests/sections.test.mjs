@@ -18,7 +18,7 @@ test("sections have unique keys, a label and a glyph", () => {
 
 test("hubs group pages by what people look for", () => {
     assert.deepEqual(HUBS.map(h => [h.key, h.tabs]), [
-        ["look", ["look", "appearance", "wallpaper", "widgets", "motion", "sync"]],
+        ["look", ["look", "appearance", "wallpaper", "widgets", "cursor", "motion", "sync"]],
         ["panels", ["bar", "deck", "center", "island", "notifications", "launcher", "switcher"]],
         ["apps", ["files", "archive", "viewer", "capture", "clip", "emoji", "notes", "top"]],
         ["time", ["clock", "weather"]],
@@ -59,6 +59,6 @@ test("resolveSection finds the hub and tab", () => {
 test("tabsIn hides plugin tabs that are off", () => {
     assert.deepEqual(tabsIn("plugins", {}).map(s => s.key), ["plugins"])
     assert.deepEqual(tabsIn("plugins", { diver: true, rgb: true }).map(s => s.key), ["plugins", "diver", "rgb"])
-    assert.deepEqual(tabsIn("look", {}).map(s => s.key), ["look", "appearance", "wallpaper", "widgets", "motion", "sync"])
+    assert.deepEqual(tabsIn("look", {}).map(s => s.key), ["look", "appearance", "wallpaper", "widgets", "cursor", "motion", "sync"])
     assert.deepEqual(tabsIn("nope", {}), [])
 })

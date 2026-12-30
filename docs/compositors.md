@@ -14,6 +14,8 @@ This table is generated from `CAPABILITIES` in `shell/lib/wm.mjs`, and a test ke
 | Screenshot of a single window | yes | no | yes |
 | Screen zoom in SylAccessibility | yes | no | no |
 | Colour filters in SylAccessibility | yes | no | no |
+| Cursor theme and size applied live by SylCursor | yes | no | yes |
+| Shake to find and click ripples in SylCursor | yes | no | no |
 | Performance mode also trims the compositor | yes | no | yes |
 | Virtual display for a tablet over VNC | yes | no | no |
 | SylEmoji opens under the mouse pointer | yes | no | no |

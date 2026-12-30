@@ -29,6 +29,7 @@
   wf-recorder,
   ffmpeg,
   wtype,
+  dconf,
   cava,
   git,
   qt6,
@@ -109,6 +110,10 @@ let
     widgets = [ cava ];
     notes = [ ];
     access = [ ];
+    cursor = [
+      python
+      dconf
+    ];
     fatest = [ ];
     rgb = [ python ];
     temp = [ ];

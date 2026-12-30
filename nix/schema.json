@@ -349,6 +349,7 @@
     "emoji": "pointer",
     "capture": "top-center",
     "access": "top-center",
+    "cursor": "top-center",
     "diver": "center",
     "fatest": "top-right",
     "rgb": "top-right",
@@ -383,6 +384,15 @@
     "filter": "none",
     "text": 1,
     "cursor": 0
+  },
+  "cursor": {
+    "theme": "",
+    "size": 0,
+    "colors": "original",
+    "fill": "#000000",
+    "outline": "#ffffff",
+    "shake": false,
+    "ripple": false
   },
   "keyboard": {
     "layout": "us",

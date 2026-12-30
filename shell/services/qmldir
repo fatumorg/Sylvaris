@@ -7,6 +7,7 @@ singleton BluetoothService 1.0 BluetoothService.qml
 singleton Brightness 1.0 Brightness.qml
 singleton Compositor 1.0 Compositor.qml
 singleton Config 1.0 Config.qml
+singleton Cursors 1.0 Cursors.qml
 singleton Demo 1.0 Demo.qml
 singleton Displays 1.0 Displays.qml
 singleton Dnd 1.0 Dnd.qml

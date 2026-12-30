@@ -31,6 +31,7 @@ import qs.top
 import qs.island
 import qs.capture
 import qs.access
+import qs.cursor
 import qs.plugins
 import qs.sync
 import qs.widgets
@@ -77,6 +78,7 @@ ShellRoot {
             notes: notesLoader,
             top: topLoader,
             access: accessLoader,
+            cursor: cursorLoader,
             keyboard: keyboardLoader,
             plugins: pluginsLoader,
             sync: syncLoader
@@ -114,12 +116,13 @@ ShellRoot {
             Brightness: () => Brightness,
             VirtualDisplay: () => VirtualDisplay,
             Plugins: () => Plugins,
-            Sync: () => Sync
+            Sync: () => Sync,
+            Cursors: () => Cursors
         })
     readonly property var boot: [Tokens, Ipc, Config, Settings, Look, Theme, Resin, Compositor, Keybinds].concat(root.live.filter(name => root.services[name] !== undefined).map(name => root.services[name]()))
 
     readonly property var openPanel: {
-        for (const name of ["center", "clock", "media", "notify", "paper", "clip", "emoji", "capture", "access", "diver", "fatest", "rgb", "temp"]) {
+        for (const name of ["center", "clock", "media", "notify", "paper", "clip", "emoji", "capture", "access", "cursor", "diver", "fatest", "rgb", "temp"]) {
             const p = root.part(name);
             if (p !== null && p.wanted && p.screenInfo && p.placed !== undefined)
                 return {
@@ -301,6 +304,7 @@ ShellRoot {
             notes: root.part("notes") !== null ? root.part("notes").state() : undefined,
             top: root.part("top") !== null ? root.part("top").state() : undefined,
             access: root.part("access") !== null ? root.part("access").state() : undefined,
+            cursor: root.part("cursor") !== null ? root.part("cursor").state() : undefined,
             keyboard: root.part("keyboard") !== null ? root.part("keyboard").state() : undefined,
             fatest: root.part("fatest") !== null ? root.part("fatest").state() : undefined,
             rgb: root.part("rgb") !== null ? root.part("rgb").state() : undefined,
@@ -541,6 +545,16 @@ ShellRoot {
         SylAccess {
             id: accessPart
             onOpened: root.solo(accessPart)
+        }
+    }
+
+    LazyLoader {
+        id: cursorLoader
+        active: root.on("cursor")
+
+        SylCursor {
+            id: cursorPart
+            onOpened: root.solo(cursorPart)
         }
     }
 
@@ -1066,6 +1080,20 @@ ShellRoot {
                 zoom: v => root.need("access").zoom(v || "in"),
                 filter: name => root.need("access").filter(name || "none"),
                 state: () => root.need("access").state()
+            },
+            cursor: {
+                toggle: () => root.need("cursor").toggle(),
+                open: () => root.need("cursor").open(),
+                close: () => root.need("cursor").close(),
+                theme: (...words) => Cursors.pick(root.need("cursor") && words.join(" ")),
+                size: v => Cursors.resize(root.need("cursor") && (v || "")),
+                colors: (mode, fill, outline) => Cursors.paint(root.need("cursor") && (mode || ""), fill || "", outline || ""),
+                "import": (...words) => {
+                    root.need("cursor").open();
+                    Cursors.bring(words.join(" "));
+                },
+                reset: () => Cursors.clear(),
+                state: () => root.need("cursor").state()
             },
             keyboard: {
                 toggle: () => root.need("keyboard").toggle(),

@@ -37,8 +37,6 @@ Popup {
             filterSource.path = root.cfg.filter === "none" ? "" : root.shaderDir + "/" + root.cfg.filter + ".frag";
             Stack.execDetached(["sh", "-c", "mkdir -p \"$(dirname \"$1\")\" && printf %s \"$2\" > \"$1.part\" && mv -f \"$1.part\" \"$1\" && shift 2 && exec hyprctl \"$@\"", "sh", root.tintPath, A.tintShader(root.cfg.filter === "none" ? "" : filterSource.text(), tint)].concat(cmds[1]));
         }
-        if (root.cfg.cursor > 0)
-            Stack.execDetached(["hyprctl", "setcursor", Stack.env("XCURSOR_THEME") || "default", String(root.cfg.cursor)]);
     }
 
     function zoom(value: string): void {
@@ -78,7 +76,7 @@ Popup {
     Component.onCompleted: {
         root.started = true;
         NightLight.shaderOwner = true;
-        if (root.cfg.zoom !== 1 || root.cfg.filter !== "none" || root.cfg.cursor > 0 || NightLight.tint !== null)
+        if (root.cfg.zoom !== 1 || root.cfg.filter !== "none" || NightLight.tint !== null)
             root.apply();
     }
 

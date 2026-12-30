@@ -4,6 +4,7 @@ import qs.services
 import qs.components
 import "../lib/files.mjs" as F
 import "../lib/archive.mjs" as A
+import "../lib/cursor.mjs" as C
 import "../lib/icons.mjs" as Icons
 
 FocusScope {
@@ -154,6 +155,11 @@ FocusScope {
         if (archives.length === 1 && f.archiveOn)
             out.push(menu.item("Open in SylArchive", F.GLYPH.archive, "", {
                 run: () => f.openArchive(archives[0])
+            }));
+        const cursors = one !== null && f.chooser === null && Settings.values.parts.cursor !== false && (one.dir ? /cursor/i.test(one.name) : C.holdsCursors(one.name));
+        if (cursors)
+            out.push(menu.item("Add to SylCursor", Icons.GLYPHS.cursor, "", {
+                run: () => Ipc.run(["cursor", "import", full])
             }));
         out.push(sep);
         out.push(menu.item("Rename…", Icons.GLYPHS.pencil, "rename", {

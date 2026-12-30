@@ -1041,6 +1041,7 @@ Scope {
                                     island: islandPage,
                                     capture: capturePage,
                                     access: accessPage,
+                                    cursor: cursorPage,
                                     keyboard: keyboardPage,
                                     plugins: pluginsPage,
                                     sync: syncPage,
@@ -1113,6 +1114,12 @@ Scope {
         id: pluginsPage
 
         PluginsPage {}
+    }
+
+    Component {
+        id: cursorPage
+
+        CursorPage {}
     }
 
     Component {

@@ -131,6 +131,7 @@ export const GLYPHS = {
     speed: g(0xF04C5),
     rgb: g(0xF1051),
     mouse: g(0xF037D),
+    cursor: g(0xF01C0),
     memory: g(0xF035B),
     gpu: g(0xF08AE),
     fan: g(0xF0210),

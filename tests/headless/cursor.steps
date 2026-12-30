@@ -1,0 +1,20 @@
+check python3 "$SYLVARIS_DIR/../tests/fixtures/cursors.py" "$HOME/.local/share/icons"
+sleep 1.5
+syl cursor open
+wait sylvaris cursor state | grep -q Paper
+sleep 0.8
+shot cursor
+syl cursor theme Paper
+syl cursor colors theme
+syl cursor size 48
+wait sylvaris cursor state | grep -q '"applied": *"Sylvaris-'
+check grep -q 'Inherits=Sylvaris-' "$HOME/.local/share/icons/default/index.theme"
+sleep 0.8
+shot cursor-custom
+syl cursor close
+syl settings open cursor
+sleep 1.2
+shot cursor-settings
+syl cursor reset
+wait test ! -e "$HOME/.local/share/icons/default/index.theme"
+syl cursor state

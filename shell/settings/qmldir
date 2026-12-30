@@ -14,6 +14,7 @@ ClipPage 1.0 ClipPage.qml
 ClockPage 1.0 ClockPage.qml
 CommandsPage 1.0 CommandsPage.qml
 ConstellationControls 1.0 ConstellationControls.qml
+CursorPage 1.0 CursorPage.qml
 DeckPage 1.0 DeckPage.qml
 DeckPreview 1.0 DeckPreview.qml
 DisplaysPage 1.0 DisplaysPage.qml

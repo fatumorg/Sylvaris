@@ -11,6 +11,7 @@ import { DEFAULT_NOTES, validateNotes } from "./notes.mjs"
 import { DEFAULT_TOP, validateTop } from "./top.mjs"
 import { DEFAULT_CAPTURE, validateCapture } from "./capture.mjs"
 import { DEFAULT_ACCESS, validateAccess } from "./access.mjs"
+import { DEFAULT_CURSOR, validateCursor } from "./cursor.mjs"
 import { DEFAULT_KEYBOARD, validateKeyboard } from "./keyboard.mjs"
 import { EXTRAS, LAYOUTS } from "./center.mjs"
 import { validateKeybinds } from "./keys.mjs"
@@ -32,7 +33,7 @@ export const CORNERS = ["top-left", "top-center", "top-right"]
 export { REVEALS }
 export const PERFORMANCE = ["off", "auto", "on"]
 export const PLACES = CORNERS.concat("center")
-export const DEFAULT_PLACEMENT = { media: "auto", clip: "top-center", emoji: "pointer", capture: "top-center", access: "top-center", diver: "center", fatest: "top-right", rgb: "top-right", temp: "top-right" }
+export const DEFAULT_PLACEMENT = { media: "auto", clip: "top-center", emoji: "pointer", capture: "top-center", access: "top-center", cursor: "top-center", diver: "center", fatest: "top-right", rgb: "top-right", temp: "top-right" }
 export const CENTER_TILES = ["wifi", "bluetooth", "night", "dnd", "hotspot"]
 
 export const PARTS = {
@@ -62,12 +63,13 @@ export const PARTS = {
     archive: [],
     notes: [],
     top: [],
-    access: ["NightLight"],
+    access: ["NightLight", "Cursors"],
+    cursor: ["Cursors"],
     keyboard: [],
     plugins: ["Plugins"],
     sync: ["Sync"],
     switcher: ["Apps"],
-    settings: ["Audio", "Equalizer", "NightLight", "VirtualDisplay", "Diver", "Weather", "Sky", "Dnd", "Apps", "Notifications", "Plugins", "Sync", "Media"],
+    settings: ["Audio", "Equalizer", "NightLight", "VirtualDisplay", "Diver", "Weather", "Sky", "Dnd", "Apps", "Notifications", "Plugins", "Sync", "Media", "Cursors"],
     theme: ["ThemePreview"]
 }
 
@@ -149,6 +151,7 @@ export const DEFAULT_SETTINGS = {
     screens: {},
     capture: DEFAULT_CAPTURE,
     access: DEFAULT_ACCESS,
+    cursor: DEFAULT_CURSOR,
     keyboard: DEFAULT_KEYBOARD,
     keybinds: {},
     plugins: DEFAULT_PLUGINS,
@@ -422,6 +425,7 @@ export function validateSettings(raw, userLooks) {
         v.placement[key] = PLACES.includes(place[key]) || key === "media" && place[key] === "auto" || key === "emoji" && place[key] === "pointer" ? place[key] : DEFAULT_PLACEMENT[key]
     v.capture = validateCapture(v.capture)
     v.access = validateAccess(v.access)
+    v.cursor = validateCursor(v.cursor)
     v.keyboard = validateKeyboard(v.keyboard)
     v.keybinds = validateKeybinds(v.keybinds)
     v.plugins = validatePlugins(v.plugins)
