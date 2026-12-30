@@ -11,6 +11,7 @@ All notable changes to Sylvaris are listed here. The format follows [Keep a Chan
 ### Fixed
 
 - The boot screen scales with the resolution, so its card and text stay sharp and readable on 1440p and 4K screens
+- The boot screen stays centered when monitors with different resolutions are connected
 
 ## [1.12.0] - 2026-12-29
 
