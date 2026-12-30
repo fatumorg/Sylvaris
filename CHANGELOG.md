@@ -4,6 +4,14 @@ All notable changes to Sylvaris are listed here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+### Added
+
+- The boot screen follows your theme: with SylGreet on, it takes the colors of the theme you last used (`programs.sylvaris.bootScreen.followTheme`)
+
+### Fixed
+
+- The boot screen scales with the resolution, so its card and text stay sharp and readable on 1440p and 4K screens
+
 ## [1.12.0] - 2026-12-29
 
 ### Added

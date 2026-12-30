@@ -12,6 +12,8 @@ let
   package = self.packages.${pkgs.stdenv.hostPlatform.system}.sylvaris;
   configDir = "/etc/sylvaris-greet";
   shared = "/var/lib/sylvaris-greet/shared";
+  screen = pkgs.callPackage ./bootscreen.nix { inherit (cfg.bootScreen) colors; };
+  screenArt = "${screen}/share/sylvaris-bootscreen";
   swayConfig = pkgs.writeText "sylvaris-greet-sway.conf" ''
     default_border none
     ${greet.swayConfig}
@@ -60,6 +62,13 @@ in
           accent = "#9b1743";
         };
         description = "Colors of a Sylvaris theme: base, surface, text, textSoft, textDim, accent, accentHi and danger. The ones left out come from the default theme.";
+      };
+
+      followTheme = lib.mkOption {
+        type = lib.types.bool;
+        default = greet.enable;
+        defaultText = lib.literalExpression "config.programs.sylvaris.greeter.enable";
+        description = "Use the colors of the theme you last used, stored in a UEFI variable at shutdown. Needs SylGreet and a UEFI system; colors is used until a theme is stored.";
       };
     };
 
@@ -157,10 +166,53 @@ in
       boot.plymouth = {
         enable = true;
         theme = "sylvaris";
-        themePackages = [ (pkgs.callPackage ./bootscreen.nix { inherit (cfg.bootScreen) colors; }) ];
+        themePackages = [ screen ];
         font = "${pkgs.figtree}/share/fonts/opentype/Figtree-Regular.otf";
         extraConfig = "UseSimpledrm=1";
       };
+    })
+    (lib.mkIf (cfg.bootScreen.enable && cfg.bootScreen.followTheme) {
+      assertions = [
+        {
+          assertion = greet.enable;
+          message = "programs.sylvaris.bootScreen.followTheme needs programs.sylvaris.greeter.enable, which shares your theme.";
+        }
+      ];
+      boot.initrd.systemd = {
+        storePaths = [
+          screenArt
+          (lib.getExe pkgs.bash)
+        ];
+        services.plymouth-start.preStart = lib.mkAfter ''
+          ${lib.getExe' pkgs.coreutils "timeout"} 5 ${lib.getExe pkgs.bash} ${screenArt}/apply.sh load ${screenArt} || true
+        '';
+      };
+      systemd.services.sylvaris-boot-colors =
+        let
+          save = "-${lib.getExe pkgs.bash} ${screenArt}/apply.sh save ${screenArt} ${shared}";
+        in
+        {
+          description = "Keep the boot screen in the colors of your Sylvaris theme";
+          wantedBy = [ "multi-user.target" ];
+          before = [
+            "plymouth-halt.service"
+            "plymouth-kexec.service"
+            "plymouth-poweroff.service"
+            "plymouth-reboot.service"
+          ];
+          path = [
+            pkgs.jq
+            pkgs.e2fsprogs
+          ];
+          unitConfig.RequiresMountsFor = shared;
+          serviceConfig = {
+            Type = "oneshot";
+            RemainAfterExit = true;
+            ExecStart = save;
+            ExecStop = save;
+            TimeoutSec = 10;
+          };
+        };
     })
     (lib.mkIf greet.enable {
       services.displayManager.enable = true;

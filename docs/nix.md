@@ -85,6 +85,7 @@ imports = [ sylvaris.nixosModules.sylvaris ];
 | `programs.sylvaris.vaults.enable` | `false` | turns on udisks with VeraCrypt support, so [SylFiles](parts/files.md#vaults) opens VeraCrypt files and drives |
 | `programs.sylvaris.bootScreen.enable` | `false` | asks for the passphrase of encrypted disks on a boot screen in the style of Sylvaris, through Plymouth |
 | `programs.sylvaris.bootScreen.colors` | `{}` | colors from one of your themes, such as `{ base = "#16070d"; accent = "#9b1743"; }` |
+| `programs.sylvaris.bootScreen.followTheme` | on with SylGreet | takes the colors of the theme you last used; they are kept in a UEFI variable, saved at shutdown |
 | `programs.sylvaris.greeter.enable` | `false` | SylGreet as the greetd login screen, in sway on every screen |
 | `programs.sylvaris.greeter.user` | `""` | user picked on the first start; afterwards the last one who logged in |
 | `programs.sylvaris.greeter.session` | `""` | session file name, without `.desktop`, picked on the first start |
@@ -95,6 +96,8 @@ imports = [ sylvaris.nixosModules.sylvaris ];
 | `programs.sylvaris.greeter.settings` | `{}` | `config.json` for the login screen, for example glass settings |
 
 See [SylGreet](parts/greet.md) for a full example.
+
+The boot screen uses the resolution the bootloader leaves behind. If it looks stretched or blurry with systemd-boot, set `boot.loader.systemd-boot.consoleMode = "max";`.
 
 ## Just the package
 

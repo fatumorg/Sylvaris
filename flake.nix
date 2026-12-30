@@ -108,7 +108,8 @@
             test -e ${cfg.environment.etc."udisks2/tcrypt.conf".source}
             grep -q "^Theme=sylvaris$" ${cfg.environment.etc."plymouth/plymouthd.conf".source}
             grep -q "^UseSimpledrm=1$" ${cfg.environment.etc."plymouth/plymouthd.conf".source}
-            test -s ${cfg.environment.etc."plymouth/themes".source}/sylvaris/card.png
+            test -s ${cfg.environment.etc."plymouth/themes".source}/sylvaris/card-1-100.png
+            grep -q "apply.sh save .* /var/lib/sylvaris-greet/shared" <<< '${cfg.systemd.services.sylvaris-boot-colors.serviceConfig.ExecStop}'
             touch $out
           '';
 
