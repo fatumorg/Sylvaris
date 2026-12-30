@@ -68,7 +68,7 @@ sock="$rt/$(command ls "$rt" | grep -m1 '^sway-ipc')"
 
 dbus_addr="unix:path=$rt/bus"
 dbus_conf="$(dirname "$(readlink -f "$(command -v dbus-daemon)")")/../share/dbus-1/session.conf"
-dbus_pid="$(dbus-daemon --config-file="$dbus_conf" --address="$dbus_addr" --fork --print-pid=1)"
+dbus_pid="$(env -i HOME="$home" PATH="$PATH" XDG_RUNTIME_DIR="$rt" XDG_DATA_DIRS="${XDG_DATA_DIRS:-}" dbus-daemon --config-file="$dbus_conf" --address="$dbus_addr" --fork --print-pid=1)"
 
 hl_env=(env -i DBUS_SESSION_BUS_ADDRESS="$dbus_addr" HOME="$home" PATH="${HL_QS_PATH:-$PATH}" XDG_RUNTIME_DIR="$rt"
     XDG_CONFIG_HOME="$home/.config" WAYLAND_DISPLAY="$display" SWAYSOCK="$sock"

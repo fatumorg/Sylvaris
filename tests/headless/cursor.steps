@@ -18,3 +18,4 @@ shot cursor-settings
 syl cursor reset
 wait test ! -e "$HOME/.local/share/icons/default/index.theme"
 syl cursor state
+wait ! dconf dump / | grep -q cursor-
