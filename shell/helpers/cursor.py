@@ -467,7 +467,29 @@ def set_default(name):
     return True
 
 
+def resources(old, name, size):
+    lines = [l for l in old.splitlines() if not re.match(r"\s*Xcursor[.*](theme|size)\s*:", l)]
+    if name:
+        lines += ["Xcursor.theme:\t" + name, "Xcursor.size:\t" + str(size)]
+    return "".join(l + "\n" for l in lines)
+
+
+def tell_x11(name, size):
+    if not os.environ.get("DISPLAY") or shutil.which("xrdb") is None:
+        return
+    try:
+        old = subprocess.run(["xrdb", "-query"], capture_output=True, text=True, timeout=5, check=True).stdout
+        mine = os.path.expanduser("~/.Xdefaults")
+        if old.strip() == "" and os.path.isfile(mine):
+            with open(mine, encoding="utf-8", errors="replace") as f:
+                old = f.read()
+        subprocess.run(["xrdb", "-nocpp", "-load"], input=resources(old, name, size), text=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=5, check=False)
+    except (OSError, subprocess.SubprocessError):
+        pass
+
+
 def tell_toolkits(name, size):
+    tell_x11(name, size)
     if shutil.which("dconf") is None:
         return
     base = "/org/gnome/desktop/interface/"

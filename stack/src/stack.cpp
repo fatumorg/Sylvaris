@@ -187,6 +187,11 @@ QVariant Stack::env(const QString &name) const
     return qEnvironmentVariable(key.constData());
 }
 
+void Stack::setEnv(const QString &name, const QString &value) const
+{
+    qputenv(name.toLocal8Bit().constData(), value.toLocal8Bit());
+}
+
 void Stack::execDetached(const QJSValue &command) const
 {
     QStringList words;

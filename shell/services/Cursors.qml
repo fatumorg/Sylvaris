@@ -117,6 +117,8 @@ Singleton {
         root.push();
         if (Demo.enabled || root.appliedTheme === "")
             return;
+        Stack.setEnv("XCURSOR_THEME", root.appliedTheme);
+        Stack.setEnv("XCURSOR_SIZE", String(root.appliedSize));
         for (const cmd of C.envCommands(Compositor.name, Compositor.usingLua, root.appliedTheme, root.appliedSize))
             Stack.execDetached(cmd);
     }

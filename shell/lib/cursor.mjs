@@ -1,6 +1,6 @@
 export const COLORS = ["original", "theme", "custom"]
 export const DEFAULT_CURSOR = { theme: "", size: 0, colors: "original", fill: "#000000", outline: "#ffffff", shake: false, ripple: false }
-export const SMALLEST = 16
+export const SMALLEST = 8
 export const LARGEST = 128
 export const CLICK = "sylclick"
 
@@ -83,12 +83,15 @@ export function setCommand(compositor, theme, size) {
 }
 
 export function envCommands(compositor, usingLua, theme, size) {
-    if (compositor !== "hyprland" || !validName(theme) || !Number.isInteger(size))
+    if (!validName(theme) || !Number.isInteger(size))
         return []
+    const started = [["dbus-update-activation-environment", "--systemd", "XCURSOR_THEME=" + theme, "XCURSOR_SIZE=" + size]]
+    if (compositor !== "hyprland")
+        return started
     const pairs = [["XCURSOR_THEME", theme], ["XCURSOR_SIZE", String(size)], ["HYPRCURSOR_THEME", theme], ["HYPRCURSOR_SIZE", String(size)]]
     if (usingLua)
-        return [["hyprctl", "eval", pairs.map(p => "hl.env(\"" + p[0] + "\", \"" + p[1] + "\")").join(" ")]]
-    return pairs.map(p => ["hyprctl", "keyword", "env", p.join(",")])
+        return started.concat([["hyprctl", "eval", pairs.map(p => "hl.env(\"" + p[0] + "\", \"" + p[1] + "\")").join(" ")]])
+    return started.concat(pairs.map(p => ["hyprctl", "keyword", "env", p.join(",")]))
 }
 
 export function clickCommand(compositor, usingLua, on) {

@@ -78,6 +78,7 @@ public:
     void trimSoon();
 
     Q_INVOKABLE QVariant env(const QString &name) const;
+    Q_INVOKABLE void setEnv(const QString &name, const QString &value) const;
     Q_INVOKABLE void execDetached(const QJSValue &command) const;
     Q_INVOKABLE QString iconPath(const QString &name, bool check = false) const;
     Q_INVOKABLE QVariantList pixels(const QString &path, int side) const;

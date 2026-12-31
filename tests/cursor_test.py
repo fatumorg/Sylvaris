@@ -54,6 +54,13 @@ def ani(frames, rates):
     return b"RIFF" + struct.pack("<I", len(body) + 4) + b"ACON" + body
 
 
+class Resources(unittest.TestCase):
+    def test_cursor_lines_are_replaced_and_the_rest_kept(self):
+        old = "XTerm*font:\tfixed\nXcursor.theme:\tOld\nXcursor*size: 40\nXcursor.theme_core:\ttrue\n"
+        self.assertEqual(C.resources(old, "New", 12), "XTerm*font:\tfixed\nXcursor.theme_core:\ttrue\nXcursor.theme:\tNew\nXcursor.size:\t12\n")
+        self.assertEqual(C.resources(old, "", 0), "XTerm*font:\tfixed\nXcursor.theme_core:\ttrue\n")
+
+
 class CursorTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

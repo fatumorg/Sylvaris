@@ -30,6 +30,7 @@
   ffmpeg,
   wtype,
   dconf,
+  xrdb,
   cava,
   git,
   qt6,
@@ -113,6 +114,7 @@ let
     cursor = [
       python
       dconf
+      xrdb
     ];
     fatest = [ ];
     rgb = [ python ];
